@@ -352,6 +352,9 @@
     "case3.stats": "$1,375 · CPL —",
     "case3.note": "campaign in progress",
     "case3.usersLabel": "channels in media plan",
+    "case4.stats": "$205 · CPL —",
+    "case4.note": "8 channels, ad post",
+    "case4.usersLabel": "channels",
     "case.hover": "Hover for details",
     "case.tap": "Tap for details",
 
@@ -453,6 +456,9 @@
     "case3.stats": "$1 375 · CPL —",
     "case3.note": "кампанія в роботі",
     "case3.usersLabel": "каналів у медіаплані",
+    "case4.stats": "$205 · CPL —",
+    "case4.note": "8 каналів, рекламний пост",
+    "case4.usersLabel": "каналів",
     "case.hover": "Наведіть для деталей",
     "case.tap": "Торкніться для деталей",
 
@@ -487,7 +493,10 @@
       statsKey: 'case2.stats', noteKey: 'case2.note', glow: '#aa8232' },
     { name: 'Casa Exchange', icon: 'casa.jpg', url: 'https://casa-exchange.com',
       users: '9', usersKey: 'case3.usersLabel', stats: '$1 375 · CPL —', note: 'кампания в работе',
-      statsKey: 'case3.stats', noteKey: 'case3.note', glow: '#3a8f5f' }
+      statsKey: 'case3.stats', noteKey: 'case3.note', glow: '#3a8f5f' },
+    { name: 'RickExchange', url: 'https://t.me/RickExchange',
+      users: '8', usersKey: 'case4.usersLabel', stats: '$205 · CPL —', note: '8 каналов, рекламный пост',
+      statsKey: 'case4.stats', noteKey: 'case4.note', glow: '#7a5fd0' }
   ];
   (function renderCases() {
     const grid = document.getElementById('casesBento');
@@ -504,7 +513,7 @@
     const l = mk('div', 'bento__side');
     l.append(mk('span', 'bento__num', '190+'), mk('span', 'bento__sub', 'пользователей · цифры обновляются', 'cases.totalLabel'));
     const r = mk('div', 'bento__side bento__side--right');
-    r.append(mk('span', 'bento__num', '$1 640'), mk('span', 'bento__sub', 'общий бюджет', 'cases.totalBudget'));
+    r.append(mk('span', 'bento__num', '$1 845'), mk('span', 'bento__sub', 'общий бюджет', 'cases.totalBudget'));
     total.append(l, r);
     grid.appendChild(total);
     // Ячейки кейсов
