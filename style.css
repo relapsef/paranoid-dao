@@ -573,10 +573,15 @@ html[data-theme="light"] .planet__spin {
 
 /* Кейсы: bento-сетка, все цифры видны сразу */
 .cases__bento {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
 }
+.cases__bento > .bento--case {
+  width: min(680px, 100%);
+}
+.cases__bento > .bento--case:nth-child(even) { align-self: flex-start; }
+.cases__bento > .bento--case:nth-child(odd) { align-self: flex-end; }
 .bento {
   --glow-alpha: 35%;
   position: relative;
@@ -661,7 +666,6 @@ html[data-theme="light"] .bento__mono {
 html[data-theme="light"] .bento__foot { border-top-color: rgba(0,0,0,.12); }
 
 @media (max-width: 640px) {
-  .cases__bento { grid-template-columns: 1fr; }
   .bento--total { flex-direction: column; align-items: flex-start; gap: 12px; }
   .bento__side--right { text-align: left; }
   .bento__num { font-size: 34px; }
