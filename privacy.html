@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Политика конфиденциальности — Paranoid DAO</title>
+<meta name="description" content="Privacy policy of Paranoid DAO website — what data the contact form collects and how it is used.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%230b0b12' stroke='%23c8ff3d' stroke-width='5'/><circle cx='50' cy='50' r='14' fill='%23c8ff3d'/></svg>">
+<link rel="stylesheet" href="style.css?v=112">
+<style>
+  .legal { max-width: 720px; margin: 0 auto; padding: 120px 24px 80px; }
+  .legal h1 { font-size: 2rem; margin-bottom: 24px; }
+  .legal h2 { font-size: 1.15rem; margin: 28px 0 8px; }
+  .legal p, .legal li { color: var(--muted, #9a9ab0); line-height: 1.7; font-size: .95rem; }
+  .legal ul { padding-left: 20px; }
+  .legal a { color: inherit; }
+  .legal__back { display: inline-block; margin-bottom: 24px; color: var(--muted, #9a9ab0); text-decoration: none; }
+  .legal__back:hover { color: #c8ff3d; }
+  .legal [data-lang] { display: none; }
+  .legal [data-lang].on { display: block; }
+</style>
+</head>
+<body>
+<main class="legal">
+  <a class="legal__back" href="/">← Paranoid DAO</a>
+
+  <div data-lang="ru">
+    <h1>Политика конфиденциальности</h1>
+    <p>Последнее обновление: ноябрь 2026</p>
+
+    <h2>1. Какие данные мы собираем</h2>
+    <p>Через форму «Оставить заявку» на сайте вы можете указать: описание проекта или ссылку на него, ваш контакт в Telegram, бюджет и текст сообщения. Также сайт использует сервис аналитики Plerdy — он собирает обезличенные данные о посещениях (страницы, время, технические данные браузера).</p>
+
+    <h2>2. Зачем мы это делаем</h2>
+    <p>Единственная цель — ответить на вашу заявку и обсудить возможное сотрудничество. Данные не используются для рекламы, не продаются и не передаются третьим лицам, за исключением сервисов доставки (Web3Forms — пересылка формы на нашу почту, Plerdy — аналитика).</p>
+
+    <h2>3. Где хранятся данные</h2>
+    <p>Заявки приходят на почту mashiros17s@gmail.com и хранятся только там. Мы не ведём отдельных баз данных посетителей.</p>
+
+    <h2>4. Ваши права</h2>
+    <p>Вы можете запросить копию своих данных или их удаление в любой момент — напишите на mashiros17s@gmail.com или в Telegram @relapseqq.</p>
+
+    <h2>5. Файлы cookie</h2>
+    <p>Сайт использует технические cookie и сервис аналитики Plerdy. Продолжая использовать сайт, вы соглашаетесь с этим.</p>
+  </div>
+
+  <div data-lang="en">
+    <h1>Privacy Policy</h1>
+    <p>Last updated: November 2026</p>
+
+    <h2>1. What data we collect</h2>
+    <p>Through the contact form on this site you may provide: a description of your project or a link to it, your Telegram contact, budget, and a message. The site also uses Plerdy analytics, which collects anonymized visit data (pages, time, browser technical data).</p>
+
+    <h2>2. Why we do it</h2>
+    <p>The only purpose is to reply to your inquiry and discuss a possible collaboration. Data is not used for advertising, is not sold, and is not shared with third parties except delivery services (Web3Forms — form forwarding to our email, Plerdy — analytics).</p>
+
+    <h2>3. Where data is stored</h2>
+    <p>Submissions arrive at mashiros17s@gmail.com and are stored only there. We do not keep separate visitor databases.</p>
+
+    <h2>4. Your rights</h2>
+    <p>You may request a copy of your data or its deletion at any time — write to mashiros17s@gmail.com or Telegram @relapseqq.</p>
+
+    <h2>5. Cookies</h2>
+    <p>The site uses technical cookies and the Plerdy analytics service. By continuing to use the site you agree to this.</p>
+  </div>
+</main>
+<script>
+  var lang = (navigator.language || 'ru').slice(0, 2).toLowerCase();
+  var show = lang === 'en' ? 'en' : 'ru';
+  document.querySelectorAll('[data-lang]').forEach(function (el) {
+    el.classList.toggle('on', el.getAttribute('data-lang') === show);
+  });
+  document.documentElement.lang = show;
+  document.title = show === 'en'
+    ? 'Privacy Policy — Paranoid DAO'
+    : 'Политика конфиденциальности — Paranoid DAO';
+</script>
+</body>
+</html>
