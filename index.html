@@ -248,7 +248,7 @@
           <input type="text" name="link" data-i18n-ph="form.linkPh" placeholder="Сайт / TG / X проекта">
         </div>
         <textarea name="message" rows="4" required data-i18n-ph="form.messagePh" placeholder="Что нужно: посевы, трафик, аирдроп…"></textarea>
-        <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off">
+        <input type="text" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
         <button type="submit" class="btn" data-i18n="form.submit">Отправить заявку</button>
         <p class="contact__form-status" id="leadStatus" role="status"></p>
       </form>
@@ -684,7 +684,7 @@
 
   setLang(savedLang);
 
-  // Форма заявки → FormSubmit на почту. Первая отправка требует активации по email.
+  // Форма заявки → Web3Forms на почту.
   const leadForm = document.getElementById('leadForm');
   const leadStatus = document.getElementById('leadStatus');
   if (leadForm) {
@@ -701,14 +701,14 @@
       leadStatus.textContent = statusText('form.sending');
       const data = Object.fromEntries(new FormData(leadForm).entries());
       try {
-        const res = await fetch('https://formsubmit.co/ajax/mashiros17s@gmail.com', {
+        const res = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: JSON.stringify({
-            ...data,
-            _subject: 'Заявка с сайта — Paranoid DAO',
-            _template: 'table',
-            _captcha: 'false'
+            access_key: '9a52062c-8e09-4adf-afcb-2ebf165c8f0e',
+            subject: 'Заявка с сайта — Paranoid DAO',
+            from_name: 'paranoidao.xyz',
+            ...data
           })
         });
         if (!res.ok) throw new Error('bad status');
