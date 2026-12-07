@@ -264,7 +264,13 @@ html[data-theme="light"] .theme-icon--sun { display: block; }
   max-width: 560px;
   font-size: 17px;
   color: var(--text-dim);
-  margin-bottom: 40px;
+  margin-bottom: 16px;
+}
+.hero__trust {
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  margin-bottom: 32px;
 }
 .hero__actions { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 64px; }
 .hero__stats {
