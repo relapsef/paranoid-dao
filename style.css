@@ -815,6 +815,7 @@ html[data-theme="light"] .service:hover {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
+.contact__form-row input:only-child { grid-column: 1 / -1; }
 .contact__form input,
 .contact__form textarea {
   width: 100%;
