@@ -574,7 +574,7 @@
       cta.appendChild(mk('span', 'case-chip__name', 'Ваш проект? Пилот от $100', 'cases.cta'));
       track.appendChild(cta);
     };
-    buildChips(); buildChips(); // дубль для бесшовной петли
+    for (let i = 0; i < 4; i++) buildChips(); // 4 копии — чтобы строка была шире экрана и шла по кругу
     mq.appendChild(track);
     grid.appendChild(mq);
   })();
