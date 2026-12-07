@@ -802,6 +802,52 @@ html[data-theme="light"] .service:hover {
   font-size: 17px;
   color: var(--text-dim);
 }
+.contact__form {
+  max-width: 640px;
+  margin: 0 auto 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+.contact__form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.contact__form input,
+.contact__form textarea {
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text);
+  outline: none;
+  transition: border-color .2s;
+}
+.contact__form input:focus,
+.contact__form textarea:focus { border-color: var(--muted); }
+.contact__form textarea { resize: vertical; min-height: 90px; }
+.contact__form .btn { align-self: flex-start; }
+.contact__form-status {
+  font-size: 14px;
+  color: var(--text-dim);
+  margin: 0;
+  min-height: 20px;
+}
+.contact__form .hp {
+  position: absolute;
+  left: -9999px;
+  opacity: 0;
+  height: 0;
+  overflow: hidden;
+}
+@media (max-width: 640px) {
+  .contact__form-row { grid-template-columns: 1fr; }
+}
 .contact__links {
   display: flex;
   gap: 16px;

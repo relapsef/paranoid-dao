@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Anton&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=109">
+  <link rel="stylesheet" href="style.css?v=110">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -238,6 +238,20 @@
         по крипто-каналам и вернемся с предложением.
         Не уверены с бюджетом? Можно начать с теста на одном канале.
       </p>
+      <form class="contact__form" id="leadForm" novalidate>
+        <div class="contact__form-row">
+          <input type="text" name="project" required data-i18n-ph="form.projectPh" placeholder="Проект / ссылка на сайт или TG">
+          <input type="text" name="contact" required data-i18n-ph="form.contactPh" placeholder="Telegram / контакт для связи">
+        </div>
+        <div class="contact__form-row">
+          <input type="text" name="budget" data-i18n-ph="form.budgetPh" placeholder="Бюджет (например, от $100)">
+          <input type="text" name="deadline" data-i18n-ph="form.deadlinePh" placeholder="Сроки">
+        </div>
+        <textarea name="message" rows="4" required data-i18n-ph="form.messagePh" placeholder="Что нужно: посевы, трафик, аирдроп…"></textarea>
+        <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off">
+        <button type="submit" class="btn" data-i18n="form.submit">Отправить заявку</button>
+        <p class="contact__form-status" id="leadStatus" role="status"></p>
+      </form>
       <div class="contact__links">
         <a href="mailto:mashiros17s@gmail.com" class="btn">mashiros17s@gmail.com</a>
         <a href="https://t.me/paranoiddao_mirror" target="_blank" rel="noopener" class="btn btn--ghost" data-i18n="btn.tgchan">Инфо-канал в Telegram</a>
@@ -361,7 +375,16 @@
 
     "contact.label": "05 / Contact",
     "contact.title": "Got a project?<br>Write us.",
-    "contact.text": "Tell us about your project, budget and timeline. We'll build a media plan across crypto channels and get back with an offer. Not sure about budget? You can start with a test on a single channel."
+    "contact.text": "Tell us about your project, budget and timeline. We'll build a media plan across crypto channels and get back with an offer. Not sure about budget? You can start with a test on a single channel.",
+    "form.projectPh": "Project / website or TG link",
+    "form.contactPh": "Telegram / contact",
+    "form.budgetPh": "Budget (e.g. from $100)",
+    "form.deadlinePh": "Timeline",
+    "form.messagePh": "What you need: seeding, traffic, airdrop…",
+    "form.submit": "Send request",
+    "form.sending": "Sending…",
+    "form.sent": "Sent! We'll reply in Telegram.",
+    "form.error": "Failed to send. Write us in TG: @relapseqq",
   };
 
   const UK = {
@@ -474,7 +497,16 @@
 
     "contact.label": "05 / Контакти",
     "contact.title": "Є задача?<br>Пишіть.",
-    "contact.text": "Розкажіть про свій проєкт, бюджет і терміни. Ми зберемо медіаплан по крипто-каналах і надішлемо пропозицію. Не впевнені з бюджетом? Можна почати з тесту на одному каналі."
+    "contact.text": "Розкажіть про свій проєкт, бюджет і терміни. Ми зберемо медіаплан по крипто-каналах і надішлемо пропозицію. Не впевнені з бюджетом? Можна почати з тесту на одному каналі.",
+    "form.projectPh": "Проєкт / сайт або посилання на TG",
+    "form.contactPh": "Telegram / контакт для зв'язку",
+    "form.budgetPh": "Бюджет (наприклад, від $100)",
+    "form.deadlinePh": "Терміни",
+    "form.messagePh": "Що потрібно: посіви, трафік, аірдроп…",
+    "form.submit": "Надіслати заявку",
+    "form.sending": "Надсилаємо…",
+    "form.sent": "Надіслано! Відповімо в Telegram.",
+    "form.error": "Не вдалося надіслати. Напишіть у TG: @relapseqq",
   };
 
   // Кейсы: сводка + 3 фичерд-карточки + бегущая строка остальных кампаний.
@@ -580,11 +612,12 @@
   })();
 
   // Сохраняем оригинальные (русские) тексты при загрузке.
-  const i18nEls = [...document.querySelectorAll('[data-i18n], [data-i18n-html]')];
+  const i18nEls = [...document.querySelectorAll('[data-i18n], [data-i18n-html], [data-i18n-ph]')];
   const original = new Map(i18nEls.map(el => {
     const entries = [];
     if (el.hasAttribute('data-i18n')) entries.push(['data-i18n', el.textContent]);
     if (el.hasAttribute('data-i18n-html')) entries.push(['data-i18n-html', el.innerHTML]);
+    if (el.hasAttribute('data-i18n-ph')) entries.push(['data-i18n-ph', el.placeholder]);
     return [el, entries];
   }));
 
@@ -623,6 +656,7 @@
         const value = lang === 'ru' ? ruText : (DICTS[lang] && DICTS[lang][key]);
         if (value === undefined) continue;
         if (attr === 'data-i18n') el.textContent = value;
+        else if (attr === 'data-i18n-ph') el.placeholder = value;
         else el.innerHTML = value;
       }
     }
@@ -650,7 +684,41 @@
 
   setLang(savedLang);
 
-  setLang(savedLang);
+  // Форма заявки → FormSubmit на почту. Первая отправка требует активации по email.
+  const leadForm = document.getElementById('leadForm');
+  const leadStatus = document.getElementById('leadStatus');
+  if (leadForm) {
+    leadForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const statusText = (key) => {
+        const lang = document.documentElement.lang || 'ru';
+        return (DICTS[lang] && DICTS[lang][key]) || ({ ru: {
+          'form.sending': 'Отправляем…', 'form.sent': 'Отправлено! Ответим в Telegram.',
+          'form.error': 'Не удалось отправить. Напишите в TG: @relapseqq'
+        } })[key] || '';
+      };
+      if (!leadForm.reportValidity()) return;
+      leadStatus.textContent = statusText('form.sending');
+      const data = Object.fromEntries(new FormData(leadForm).entries());
+      try {
+        const res = await fetch('https://formsubmit.co/ajax/mashiros17s@gmail.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            ...data,
+            _subject: 'Заявка с сайта — Paranoid DAO',
+            _template: 'table',
+            _captcha: 'false'
+          })
+        });
+        if (!res.ok) throw new Error('bad status');
+        leadStatus.textContent = statusText('form.sent');
+        leadForm.reset();
+      } catch (err) {
+        leadStatus.textContent = statusText('form.error');
+      }
+    });
+  }
 
   // Подсветка активного пункта меню при скролле.
   const links = document.querySelectorAll('.nav a[href^="#"]');
