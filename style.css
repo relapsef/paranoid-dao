@@ -16,6 +16,8 @@
   --planet-ring: rgba(240,240,234,0.4);
   --particle-rgb: 255,255,255;
   --text-hi: #ffffff;
+  --acc: #22d3ee;
+  --acc-rgb: 34,211,238;
   --header-h: clamp(72px, 7vw, 104px);
 }
 
@@ -37,9 +39,21 @@ html[data-theme="light"] {
   --planet-ring: rgba(20,20,18,0.4);
   --particle-rgb: 15,15,15;
   --text-hi: #111111;
+  --acc: #0891b2;
+  --acc-rgb: 8,145,178;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
+
+::selection { background: var(--acc); color: #04121a; }
+
+/* Глобальный FX-канвас: поле частиц за всем контентом */
+.fx {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
 
 html { scroll-behavior: smooth; overflow-x: clip; }
 
@@ -104,6 +118,7 @@ body {
 .lang-toggle:hover {
   background: var(--text);
   color: var(--bg);
+  border-color: var(--acc);
 }
 .lang { position: relative; }
 .lang-menu {
@@ -183,7 +198,8 @@ html[data-theme="light"] .theme-icon--sun { display: block; }
   background: var(--text);
   transition: width .25s ease;
 }
-.nav a:hover::after { width: 100%; }
+.nav a:hover::after { width: 100%; background: var(--acc); }
+.nav a:hover { color: var(--acc); }
 
 /* ---------- Burger menu (mobile) ---------- */
 .burger {
@@ -223,7 +239,7 @@ html[data-theme="light"] .theme-icon--sun { display: block; }
   transition: all .25s ease;
   cursor: pointer;
 }
-.btn:hover { background: transparent; color: var(--text); }
+.btn:hover { background: transparent; color: var(--acc); border-color: var(--acc); }
 .btn--ghost { background: transparent; color: var(--text); }
 .btn--ghost:hover { background: var(--text); color: var(--bg); }
 .btn--small { padding: 10px 18px; font-size: 12px; }
@@ -739,10 +755,10 @@ html[data-theme="light"] .bento__tag {
 .case-chip small { font-size: 11px; color: var(--muted); }
 .case-chip--cta {
   border-style: dashed;
-  color: #8fb4f0;
+  border-color: var(--acc);
+  color: var(--acc);
   padding-left: 12px;
 }
-html[data-theme="light"] .case-chip--cta { color: #1f4f9f; }
 .case-chip__name { font-weight: 600; }
 
 .cases__note {

@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Anton&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=112">
+  <link rel="stylesheet" href="style.css?v=113">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -53,6 +53,8 @@
   </script>
 </head>
 <body>
+
+  <canvas class="fx" id="fxCanvas" aria-hidden="true"></canvas>
 
   <header class="header">
     <div class="container header__inner">
@@ -1021,6 +1023,127 @@
     } else {
       loop();
     }
+  }
+
+  // Глобальный фон: поле частиц на весь сайт, реагирует на курсор.
+  // Отключается на тач-устройствах и при prefers-reduced-motion.
+  const fxCanvas = document.getElementById('fxCanvas');
+  if (fxCanvas && !window.matchMedia('(pointer: coarse)').matches
+      && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const fctx = fxCanvas.getContext('2d');
+    const FX_COUNT = 70;
+    const FX_LINK = 140;
+    const FX_CURSOR_R = 180;
+    let fxPts = [];
+    const mouse = { x: -9999, y: -9999 };
+    let accRGB = '34,211,238';
+
+    const fxResize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const w = window.innerWidth, h = window.innerHeight;
+      fxCanvas.width = w * dpr;
+      fxCanvas.height = h * dpr;
+      fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fxPts = Array.from({ length: FX_COUNT }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25,
+        r: Math.random() * 1.6 + 0.6
+      }));
+    };
+
+    const fxDraw = () => {
+      const w = window.innerWidth, h = window.innerHeight;
+      fctx.clearRect(0, 0, w, h);
+
+      for (const p of fxPts) {
+        // Отталкивание от курсора
+        const dx = p.x - mouse.x, dy = p.y - mouse.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < FX_CURSOR_R * FX_CURSOR_R && d2 > 0.01) {
+          const d = Math.sqrt(d2);
+          const f = (1 - d / FX_CURSOR_R) * 0.9;
+          p.vx += (dx / d) * f;
+          p.vy += (dy / d) * f;
+        }
+        // Возврат к спокойной скорости
+        p.vx *= 0.985;
+        p.vy *= 0.985;
+        const sp = Math.hypot(p.vx, p.vy);
+        const maxSp = 1.4;
+        if (sp > maxSp) { p.vx = p.vx / sp * maxSp; p.vy = p.vy / sp * maxSp; }
+        if (sp < 0.05) { p.vx += (Math.random() - 0.5) * 0.05; p.vy += (Math.random() - 0.5) * 0.05; }
+
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < -20) p.x = w + 20;
+        if (p.x > w + 20) p.x = -20;
+        if (p.y < -20) p.y = h + 20;
+        if (p.y > h + 20) p.y = -20;
+      }
+
+      fctx.lineWidth = 1;
+      for (let i = 0; i < fxPts.length; i++) {
+        for (let j = i + 1; j < fxPts.length; j++) {
+          const a = fxPts[i], b = fxPts[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < FX_LINK) {
+            // Линии рядом с курсором подсвечиваются акцентом
+            const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+            const mdx = mx - mouse.x, mdy = my - mouse.y;
+            const near = Math.hypot(mdx, mdy) < FX_CURSOR_R;
+            const base = (1 - d / FX_LINK) * (near ? 0.5 : 0.16);
+            fctx.strokeStyle = near
+              ? 'rgba(' + accRGB + ',' + base.toFixed(3) + ')'
+              : 'rgba(' + particleRGB + ',' + base.toFixed(3) + ')';
+            fctx.beginPath();
+            fctx.moveTo(a.x, a.y);
+            fctx.lineTo(b.x, b.y);
+            fctx.stroke();
+          }
+        }
+      }
+
+      for (const p of fxPts) {
+        const near = Math.hypot(p.x - mouse.x, p.y - mouse.y) < FX_CURSOR_R;
+        fctx.fillStyle = near
+          ? 'rgba(' + accRGB + ',0.8)'
+          : 'rgba(' + particleRGB + ',0.4)';
+        fctx.beginPath();
+        fctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        fctx.fill();
+      }
+    };
+
+    window.addEventListener('pointermove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    }, { passive: true });
+    window.addEventListener('resize', fxResize);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) requestAnimationFrame(fxLoop);
+    });
+
+    const fxLoop = () => {
+      if (!document.hidden) {
+        fxDraw();
+        requestAnimationFrame(fxLoop);
+      }
+    };
+
+    // Цвет акцента из CSS-переменной (обновляется при смене темы).
+    const syncAcc = () => {
+      const v = getComputedStyle(document.documentElement)
+        .getPropertyValue('--acc-rgb').trim();
+      if (v) accRGB = v;
+    };
+    syncAcc();
+    new MutationObserver(syncAcc)
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    fxResize();
+    fxLoop();
   }
   </script>
 <script>
