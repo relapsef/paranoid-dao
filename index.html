@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Anton&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=120">
+  <link rel="stylesheet" href="style.css?v=121">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -106,7 +106,7 @@
     <div class="hero__stats">
       <div class="term" id="heroTerm">
         <div class="term__bar">
-          <span class="term__title">// paranoid.dao / terminal</span>
+          <span class="term__title">// paranoid.agency / terminal</span>
           <span class="term__status"><i></i>online</span>
         </div>
         <div class="term__body" id="termBody"></div>
@@ -1114,7 +1114,9 @@
       cmdLine.querySelector('.term__cursor')?.remove();
       for (const out of sc.out) {
         await sleep(450);
-        termBody.appendChild(line('term__line--out', ['> ' + out]));
+        termBody.appendChild(line('term__line--out', [
+          { cls: 'term__dim', text: '> ' }, out
+        ]));
       }
 
       // Пустая строка $ >> _ на время паузы
@@ -1133,7 +1135,9 @@
         sc.cmd
       ]));
       for (const out of sc.out) {
-        termBody.appendChild(line('term__line--out', ['> ' + out]));
+        termBody.appendChild(line('term__line--out', [
+          { cls: 'term__dim', text: '> ' }, out
+        ]));
       }
       termBody.appendChild(line('term__line--cmd', [
         { cls: 'term__prompt', text: '$ >> ' },
