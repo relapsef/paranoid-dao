@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Anton&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=114">
+  <link rel="stylesheet" href="style.css?v=115">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -105,18 +105,11 @@
       </div>
     </div>
     <div class="hero__stats">
-      <div class="term" id="heroTerm">
-        <div class="term__bar">
-          <span class="term__dot term__dot--red"></span>
-          <span class="term__dot term__dot--yellow"></span>
-          <span class="term__dot term__dot--green"></span>
-        </div>
-        <div class="term__body">
-          <span class="term__prompt" data-i18n="term.prompt">$ >></span>
-          <span class="term__output" id="termOutput"></span>
-          <span class="term__cursor">_</span>
-        </div>
-      </div>
+      <a class="term" id="heroTerm">
+        <span class="term__prompt" data-i18n="term.prompt">$ >></span>
+        <span class="term__output" id="termOutput"></span>
+        <span class="term__cursor">_</span>
+      </a>
     </div>
     <div class="hero__marquee" aria-hidden="true">
       <div class="marquee__track">
@@ -1060,9 +1053,9 @@
     let charIdx = 0;
     let isDeleting = false;
     let last = 0;
-    const TYPE_SPEED = 60;
-    const DELETE_SPEED = 40;
-    const PAUSE = 2200;
+    const TYPE_SPEED = 100;
+    const DELETE_SPEED = 60;
+    const PAUSE = 3500;
 
     const getData = () => {
       const lang = document.documentElement.lang || 'ru';

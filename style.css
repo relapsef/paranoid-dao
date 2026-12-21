@@ -291,7 +291,7 @@ html[data-theme="light"] .theme-icon--sun { display: block; }
 .hero__actions { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 64px; }
 .hero__stats {
   position: relative;
-  max-width: 600px;
+  max-width: 900px;
   margin: 48px auto 0;
   width: 100%;
 }
@@ -299,50 +299,51 @@ html[data-theme="light"] .theme-icon--sun { display: block; }
   display: block;
   background: rgba(20, 20, 20, 0.85);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-top: none;
+  border-radius: 0 0 12px 12px;
   overflow: hidden;
   text-decoration: none;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   transition: border-color 0.25s ease, transform 0.25s ease;
+  position: relative;
 }
 html[data-theme="light"] .term {
   background: rgba(255, 255, 255, 0.9);
 }
+.term::before,
+.term::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+.term::before { left: 0; border-radius: 12px 0 0 0; }
+.term::after { right: 0; border-left: none; border-right: 1px solid var(--line); border-radius: 0 12px 0 0; }
 .term:hover {
   border-color: var(--acc);
   transform: translateY(-2px);
 }
-.term__bar {
-  display: flex;
-  gap: 6px;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--line);
-}
-.term__dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-.term__dot--red { background: #ff5f56; }
-.term__dot--yellow { background: #ffbd2e; }
-.term__dot--green { background: #27c93f; }
 .term__body {
-  padding: 16px 20px;
+  padding: 32px 40px;
   font-family: "Courier New", monospace;
-  font-size: 28px;
+  font-size: 36px;
   font-weight: 700;
   letter-spacing: -0.01em;
-  line-height: 1.2;
+  line-height: 1.3;
   color: var(--text);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
+  min-height: 140px;
 }
 .term__prompt {
   color: var(--acc);
-  margin-right: 8px;
+  margin-right: 12px;
 }
 .term__output {
   color: var(--text-hi);
@@ -382,13 +383,13 @@ html[data-theme="light"] .term {
   .hero__stats {
     position: relative;
     display: block;
-    width: min(560px, 100%);
+    width: min(720px, 100%);
     margin: 0;
     justify-self: center;
   }
   .hero__orbits { display: none; }
   .term { max-width: 100%; }
-  .term__body { font-size: 24px; padding: 14px 18px; }
+  .term__body { font-size: 32px; padding: 28px 36px; }
 }
 .marquee__track {
   display: flex;
