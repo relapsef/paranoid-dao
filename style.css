@@ -284,7 +284,7 @@ html[data-theme="light"] .theme-icon--sun { display: block; }
   max-width: 560px;
   font-size: 17px;
   color: var(--text-dim);
-  margin-bottom: 16px;
+  margin-bottom: 36px;
 }
 .hero__actions { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 64px; }
 .hero__stats {
