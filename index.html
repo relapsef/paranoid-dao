@@ -1033,10 +1033,30 @@
     const fctx = fxCanvas.getContext('2d');
     const FX_COUNT = 70;
     const FX_LINK = 140;
-    const FX_CURSOR_R = 180;
     let fxPts = [];
-    const mouse = { x: -9999, y: -9999 };
+    const mouse = { x: -9999, y: -9999, active: false };
     let accRGB = '34,211,238';
+
+    // Шлейф глифов за курсором — «цифровой выхлоп» терминала/хакерского дампа.
+    const GLYPHS = '01{}<>$#_+-=ABCDEF/\\|@*~^%&';
+    const glyphs = [];
+    const MAX_GLYPHS = 50;
+    let lastGlyph = 0;
+
+    const spawnGlyph = () => {
+      if (glyphs.length >= MAX_GLYPHS || !mouse.active) return;
+      glyphs.push({
+        x: mouse.x + (Math.random() - 0.5) * 14,
+        y: mouse.y + (Math.random() - 0.5) * 14,
+        vx: (Math.random() - 0.5) * 0.6,
+        vy: -(0.4 + Math.random() * 0.9),
+        life: 0,
+        max: 40 + Math.random() * 30,
+        ch: GLYPHS[Math.floor(Math.random() * GLYPHS.length)],
+        size: 10 + Math.random() * 6,
+        hot: Math.random() < 0.3
+      });
+    };
 
     const fxResize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -1058,23 +1078,6 @@
       fctx.clearRect(0, 0, w, h);
 
       for (const p of fxPts) {
-        // Отталкивание от курсора
-        const dx = p.x - mouse.x, dy = p.y - mouse.y;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < FX_CURSOR_R * FX_CURSOR_R && d2 > 0.01) {
-          const d = Math.sqrt(d2);
-          const f = (1 - d / FX_CURSOR_R) * 0.9;
-          p.vx += (dx / d) * f;
-          p.vy += (dy / d) * f;
-        }
-        // Возврат к спокойной скорости
-        p.vx *= 0.985;
-        p.vy *= 0.985;
-        const sp = Math.hypot(p.vx, p.vy);
-        const maxSp = 1.4;
-        if (sp > maxSp) { p.vx = p.vx / sp * maxSp; p.vy = p.vy / sp * maxSp; }
-        if (sp < 0.05) { p.vx += (Math.random() - 0.5) * 0.05; p.vy += (Math.random() - 0.5) * 0.05; }
-
         p.x += p.vx;
         p.y += p.vy;
         if (p.x < -20) p.x = w + 20;
@@ -1089,14 +1092,8 @@
           const a = fxPts[i], b = fxPts[j];
           const d = Math.hypot(a.x - b.x, a.y - b.y);
           if (d < FX_LINK) {
-            // Линии рядом с курсором подсвечиваются акцентом
-            const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-            const mdx = mx - mouse.x, mdy = my - mouse.y;
-            const near = Math.hypot(mdx, mdy) < FX_CURSOR_R;
-            const base = (1 - d / FX_LINK) * (near ? 0.5 : 0.16);
-            fctx.strokeStyle = near
-              ? 'rgba(' + accRGB + ',' + base.toFixed(3) + ')'
-              : 'rgba(' + particleRGB + ',' + base.toFixed(3) + ')';
+            const base = (1 - d / FX_LINK) * 0.2;
+            fctx.strokeStyle = 'rgba(' + particleRGB + ',' + base.toFixed(3) + ')';
             fctx.beginPath();
             fctx.moveTo(a.x, a.y);
             fctx.lineTo(b.x, b.y);
@@ -1106,20 +1103,41 @@
       }
 
       for (const p of fxPts) {
-        const near = Math.hypot(p.x - mouse.x, p.y - mouse.y) < FX_CURSOR_R;
-        fctx.fillStyle = near
-          ? 'rgba(' + accRGB + ',0.8)'
-          : 'rgba(' + particleRGB + ',0.4)';
+        fctx.fillStyle = 'rgba(' + particleRGB + ',0.4)';
         fctx.beginPath();
         fctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         fctx.fill();
+      }
+
+      // Глифы-шлейф: спавним пока курсор активен, рисуем с затуханием.
+      const now = performance.now();
+      if (mouse.active && now - lastGlyph > 45) {
+        spawnGlyph();
+        lastGlyph = now;
+      }
+      fctx.textAlign = 'center';
+      for (let i = glyphs.length - 1; i >= 0; i--) {
+        const g = glyphs[i];
+        g.life++;
+        g.x += g.vx;
+        g.y += g.vy;
+        if (g.life >= g.max) { glyphs.splice(i, 1); continue; }
+        const t = g.life / g.max;
+        const alpha = (1 - t) * (g.hot ? 0.85 : 0.55);
+        fctx.fillStyle = g.hot
+          ? 'rgba(' + accRGB + ',' + alpha.toFixed(3) + ')'
+          : 'rgba(' + particleRGB + ',' + alpha.toFixed(3) + ')';
+        fctx.font = g.size + 'px "Courier New", monospace';
+        fctx.fillText(g.ch, g.x, g.y);
       }
     };
 
     window.addEventListener('pointermove', (e) => {
       mouse.x = e.clientX;
       mouse.y = e.clientY;
+      mouse.active = true;
     }, { passive: true });
+    window.addEventListener('pointerleave', () => { mouse.active = false; });
     window.addEventListener('resize', fxResize);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) requestAnimationFrame(fxLoop);
