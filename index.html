@@ -22,8 +22,8 @@
   <meta name="twitter:description" content="Marketing agency with access to 300+ crypto and AI communities.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Anton&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=115">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Anton&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=116">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -105,11 +105,13 @@
       </div>
     </div>
     <div class="hero__stats">
-      <a class="term" id="heroTerm">
-        <span class="term__prompt" data-i18n="term.prompt">$ >></span>
-        <span class="term__output" id="termOutput"></span>
-        <span class="term__cursor">_</span>
-      </a>
+      <div class="term" id="heroTerm">
+        <div class="term__bar">
+          <span class="term__title">// paranoid.dao / terminal</span>
+          <span class="term__status"><i></i>online</span>
+        </div>
+        <div class="term__body" id="termBody"></div>
+      </div>
     </div>
     <div class="hero__marquee" aria-hidden="true">
       <div class="marquee__track">
@@ -1021,111 +1023,142 @@
     }
   }
 
-  // Терминал в hero: циклическая печать метрик с курсором.
-  const term = document.getElementById('heroTerm');
-  const termOutput = document.getElementById('termOutput');
-  if (term && termOutput) {
-    const DATA_RU = [
-      { num: '300+', labelKey: 'stat.communities', href: 'communities/' },
-      { num: '1.2M+', labelKey: 'stat.reach', href: 'communities/' },
-      { num: 'CPL $1-2', labelKey: 'stat.cpl', href: '#cases' },
-      { num: 'от $100', labelKey: 'stat.pilot', href: '#pilot' },
-      { num: 'TG / X / YT', labelKey: 'stat.platforms', href: 'communities/' },
-      { num: 'Крипто / AI', labelKey: 'stat.focus', href: '#services' }
+  // Терминал в hero: сценарии команд с печатью и выводом.
+  const termBody = document.getElementById('termBody');
+  if (termBody) {
+    // Сценарии: команда печатается, затем строки вывода появляются по одной.
+    const SCENARIOS = [
+      {
+        cmd: 'where is my audience?',
+        out: [
+          'scanning 300+ channels...',
+          'Telegram ... found',
+          'X ......... found',
+          'YouTube ... found',
+          'audience located.'
+        ]
+      },
+      {
+        cmd: 'cpl --target $1-2',
+        out: [
+          'media plan ........ ready',
+          'estimated CPL ..... $1-2',
+          'pilot budget ...... from $100'
+        ]
+      },
+      {
+        cmd: 'seeding --crypto --ai',
+        out: [
+          'matching channels...',
+          'creatives ... attached',
+          'traffic ..... launching'
+        ]
+      },
+      {
+        cmd: 'cases --ton',
+        out: [
+          'TonMarket · StarSnow',
+          'Casa Exchange · RickExchange',
+          'users delivered: 240+',
+          'total in cases: $1,845'
+        ]
+      }
     ];
-    const DATA_EN = [
-      { num: '300+', labelKey: 'stat.communities', href: 'communities/' },
-      { num: '1.2M+', labelKey: 'stat.reach', href: 'communities/' },
-      { num: 'CPL $1-2', labelKey: 'stat.cpl', href: '#cases' },
-      { num: 'from $100', labelKey: 'stat.pilot', href: '#pilot' },
-      { num: 'TG / X / YT', labelKey: 'stat.platforms', href: 'communities/' },
-      { num: 'Crypto / AI', labelKey: 'stat.focus', href: '#services' }
-    ];
-    const DATA_UA = [
-      { num: '300+', labelKey: 'stat.communities', href: 'communities/' },
-      { num: '1.2M+', labelKey: 'stat.reach', href: 'communities/' },
-      { num: 'CPL $1-2', labelKey: 'stat.cpl', href: '#cases' },
-      { num: 'від $100', labelKey: 'stat.pilot', href: '#pilot' },
-      { num: 'TG / X / YT', labelKey: 'stat.platforms', href: 'communities/' },
-      { num: 'Крипто / AI', labelKey: 'stat.focus', href: '#services' }
-    ];
-    let idx = 0;
-    let charIdx = 0;
-    let isDeleting = false;
-    let last = 0;
-    const TYPE_SPEED = 100;
-    const DELETE_SPEED = 60;
-    const PAUSE = 3500;
 
-    const getData = () => {
-      const lang = document.documentElement.lang || 'ru';
-      if (lang === 'uk') return DATA_UA;
-      if (lang === 'en') return DATA_EN;
-      return DATA_RU;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+    const el = (cls, text) => {
+      const d = document.createElement('div');
+      d.className = cls;
+      if (text !== undefined) d.textContent = text;
+      return d;
     };
 
-    const getLabel = (key) => {
-      const lang = document.documentElement.lang || 'ru';
-      if (lang === 'ru') {
-        const map = {
-          'stat.communities': 'комьюнити',
-          'stat.reach': 'суммарный охват',
-          'stat.cpl': 'за юзера',
-          'stat.pilot': 'пилот',
-          'stat.platforms': 'площадки',
-          'stat.focus': 'фокус'
-        };
-        return map[key] || key;
-      }
-      if (lang === 'uk') {
-        const map = {
-          'stat.communities': "ком'юніті",
-          'stat.reach': 'загальне охоплення',
-          'stat.cpl': 'за користувача',
-          'stat.pilot': 'пілот',
-          'stat.platforms': 'майданчики',
-          'stat.focus': 'фокус'
-        };
-        return map[key] || key;
-      }
-      return (DICTS[lang] && DICTS[lang][key]) || (DICTS.en && DICTS.en[key]) || key;
-    };
-
-    const loopTerm = (ts) => {
-      if (!last) last = ts;
-      const delta = ts - last;
-      if (delta < (isDeleting ? DELETE_SPEED : TYPE_SPEED)) {
-        requestAnimationFrame(loopTerm);
-        return;
-      }
-      last = ts;
-      const DATA = getData();
-      const cur = DATA[idx];
-      const label = getLabel(cur.labelKey);
-      let text = (cur.num + ' :: ' + label);
-      if (isDeleting) {
-        text = text.slice(0, charIdx - 1);
-        charIdx--;
-        if (charIdx === 0) {
-          isDeleting = false;
-          idx = (idx + 1) % DATA.length;
-          term.href = DATA[idx].href;
-        }
-      } else {
-        text = text.slice(0, charIdx + 1);
-        charIdx++;
-        if (charIdx === cur.num.length + label.length + 4) {
-          isDeleting = true;
-          last = ts;
-          setTimeout(() => { last = 0; }, PAUSE);
+    // Одна строка терминала: prompt + текст + опциональный курсор.
+    const line = (cls, parts) => {
+      const d = el('term__line ' + cls);
+      for (const p of parts) {
+        if (p && p.nodeType) {
+          d.appendChild(p);
+        } else if (p.cls) {
+          const s = document.createElement('span');
+          s.className = p.cls;
+          s.textContent = p.text;
+          d.appendChild(s);
+        } else {
+          d.appendChild(document.createTextNode(p));
         }
       }
-      termOutput.textContent = text;
-      requestAnimationFrame(loopTerm);
+      return d;
     };
-    term.href = getData()[0].href;
-    requestAnimationFrame(loopTerm);
+
+    const CURSOR = { cls: 'term__cursor', text: '' };
+
+    async function playScenario(sc) {
+      termBody.innerHTML = '';
+
+      // Строка команды: $ >> + печатаемый текст + курсор
+      const typed = document.createElement('span');
+      const cmdLine = line('term__line--cmd', [
+        { cls: 'term__prompt', text: '$ >> ' },
+        typed,
+        CURSOR
+      ]);
+      termBody.appendChild(cmdLine);
+
+      for (const ch of sc.cmd) {
+        typed.textContent += ch;
+        await sleep(45);
+      }
+      await sleep(500);
+
+      // Убираем курсор с команды, добавляем строки вывода
+      cmdLine.querySelector('.term__cursor')?.remove();
+      for (const out of sc.out) {
+        await sleep(450);
+        termBody.appendChild(line('term__line--out', ['> ' + out]));
+      }
+
+      // Пустая строка $ >> _ на время паузы
+      await sleep(600);
+      termBody.appendChild(line('term__line--cmd', [
+        { cls: 'term__prompt', text: '$ >> ' },
+        CURSOR
+      ]));
+      await sleep(3500);
+    }
+
+    function renderStatic(sc) {
+      termBody.innerHTML = '';
+      termBody.appendChild(line('term__line--cmd', [
+        { cls: 'term__prompt', text: '$ >> ' },
+        sc.cmd
+      ]));
+      for (const out of sc.out) {
+        termBody.appendChild(line('term__line--out', ['> ' + out]));
+      }
+      termBody.appendChild(line('term__line--cmd', [
+        { cls: 'term__prompt', text: '$ >> ' },
+        { cls: 'term__cursor term__cursor--static', text: '' }
+      ]));
+    }
+
+    async function run() {
+      let i = 0;
+      while (true) {
+        await playScenario(SCENARIOS[i % SCENARIOS.length]);
+        i++;
+      }
+    }
+
+    if (reduceMotion) {
+      renderStatic(SCENARIOS[0]);
+    } else {
+      run();
+    }
   }
+
 
   // Глобальный фон: поле частиц на весь сайт, реагирует на курсор.
   // Отключается на тач-устройствах и при prefers-reduced-motion.
