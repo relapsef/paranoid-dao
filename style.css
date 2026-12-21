@@ -22,23 +22,23 @@
 }
 
 html[data-theme="light"] {
-  --bg: #f5f5f0;
-  --panel: #ffffff;
-  --panel-hover: #efeee8;
-  --text: #161615;
-  --text-dim: #3f3f3b;
-  --text-soft: #5c5c57;
-  --muted: #7d7d74;
-  --line: #b5b3a6;
-  --header-bg: rgba(245,245,240,0.85);
-  --invert-bg: #ffffff;
-  --thumb-a: #ecebe6;
-  --thumb-b: #e3e2da;
+  --bg: #e9e8e1;
+  --panel: #f2f1ea;
+  --panel-hover: #e4e3db;
+  --text: #10100f;
+  --text-dim: #2e2e2b;
+  --text-soft: #4a4a46;
+  --muted: #66665e;
+  --line: #a9a79a;
+  --header-bg: rgba(233,232,225,0.88);
+  --invert-bg: #f4f3ec;
+  --thumb-a: #e2e1d9;
+  --thumb-b: #d9d8cf;
   --thumb-label: rgba(0,0,0,0.05);
   --planet-bg: #1e1e1c;
   --planet-ring: rgba(20,20,18,0.4);
   --particle-rgb: 15,15,15;
-  --text-hi: #111111;
+  --text-hi: #0d0d0c;
   --acc: #0891b2;
   --acc-rgb: 8,145,178;
 }
