@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Anton&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=113">
+  <link rel="stylesheet" href="style.css?v=114">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -105,17 +105,18 @@
       </div>
     </div>
     <div class="hero__stats">
-      <svg class="hero__orbits" viewBox="0 0 100 100" aria-hidden="true">
-        <ellipse cx="50" cy="50" rx="44" ry="45" transform="rotate(-8 50 50)"/>
-        <ellipse cx="50" cy="50" rx="33" ry="34" transform="rotate(14 50 50)"/>
-        <ellipse cx="50" cy="50" rx="21" ry="22" transform="rotate(-22 50 50)"/>
-      </svg>
-      <a class="stat" href="communities/"><span class="stat__num">300+</span><span class="stat__label" data-i18n="stat.communities">комьюнити</span></a>
-      <a class="stat" href="communities/"><span class="stat__num">TG / X / YT</span><span class="stat__label" data-i18n="stat.platforms">площадки</span></a>
-      <a class="stat" href="communities/"><span class="stat__num">1.2M+</span><span class="stat__label" data-i18n="stat.reach">суммарный охват</span></a>
-      <a class="stat" href="#cases"><span class="stat__num" data-i18n="stat.cplNum">CPL $1-2</span><span class="stat__label" data-i18n="stat.cpl">за юзера</span></a>
-      <a class="stat" href="#pilot"><span class="stat__num" data-i18n="stat.pilotNum">от $100</span><span class="stat__label" data-i18n="stat.pilot">пилот</span></a>
-      <a class="stat" href="#services"><span class="stat__num" data-i18n="stat.focusNum">Крипто / AI</span><span class="stat__label" data-i18n="stat.focus">фокус</span></a>
+      <div class="term" id="heroTerm">
+        <div class="term__bar">
+          <span class="term__dot term__dot--red"></span>
+          <span class="term__dot term__dot--yellow"></span>
+          <span class="term__dot term__dot--green"></span>
+        </div>
+        <div class="term__body">
+          <span class="term__prompt" data-i18n="term.prompt">$ >></span>
+          <span class="term__output" id="termOutput"></span>
+          <span class="term__cursor">_</span>
+        </div>
+      </div>
     </div>
     <div class="hero__marquee" aria-hidden="true">
       <div class="marquee__track">
@@ -295,6 +296,7 @@
     "stat.cpl": "per user",
     "stat.pilotNum": "from $100",
     "stat.pilot": "pilot",
+    "term.prompt": "$ >>",
     "marquee": "ADS / SEEDING / CREATIVE / MEDIA PLAN / TRAFFIC / ANALYTICS / ",
 
     "about.label": "01 / About",
@@ -420,6 +422,7 @@
     "stat.cpl": "за користувача",
     "stat.pilotNum": "від $100",
     "stat.pilot": "пілот",
+    "term.prompt": "$ >>",
     "marquee": "РЕКЛАМА / ПОСІВИ / КРЕАТИВ / МЕДІАПЛАН / ТРАФІК / АНАЛІТИКА / ",
 
     "about.label": "01 / Про нас",
@@ -1023,6 +1026,112 @@
     } else {
       loop();
     }
+  }
+
+  // Терминал в hero: циклическая печать метрик с курсором.
+  const term = document.getElementById('heroTerm');
+  const termOutput = document.getElementById('termOutput');
+  if (term && termOutput) {
+    const DATA_RU = [
+      { num: '300+', labelKey: 'stat.communities', href: 'communities/' },
+      { num: '1.2M+', labelKey: 'stat.reach', href: 'communities/' },
+      { num: 'CPL $1-2', labelKey: 'stat.cpl', href: '#cases' },
+      { num: 'от $100', labelKey: 'stat.pilot', href: '#pilot' },
+      { num: 'TG / X / YT', labelKey: 'stat.platforms', href: 'communities/' },
+      { num: 'Крипто / AI', labelKey: 'stat.focus', href: '#services' }
+    ];
+    const DATA_EN = [
+      { num: '300+', labelKey: 'stat.communities', href: 'communities/' },
+      { num: '1.2M+', labelKey: 'stat.reach', href: 'communities/' },
+      { num: 'CPL $1-2', labelKey: 'stat.cpl', href: '#cases' },
+      { num: 'from $100', labelKey: 'stat.pilot', href: '#pilot' },
+      { num: 'TG / X / YT', labelKey: 'stat.platforms', href: 'communities/' },
+      { num: 'Crypto / AI', labelKey: 'stat.focus', href: '#services' }
+    ];
+    const DATA_UA = [
+      { num: '300+', labelKey: 'stat.communities', href: 'communities/' },
+      { num: '1.2M+', labelKey: 'stat.reach', href: 'communities/' },
+      { num: 'CPL $1-2', labelKey: 'stat.cpl', href: '#cases' },
+      { num: 'від $100', labelKey: 'stat.pilot', href: '#pilot' },
+      { num: 'TG / X / YT', labelKey: 'stat.platforms', href: 'communities/' },
+      { num: 'Крипто / AI', labelKey: 'stat.focus', href: '#services' }
+    ];
+    let idx = 0;
+    let charIdx = 0;
+    let isDeleting = false;
+    let last = 0;
+    const TYPE_SPEED = 60;
+    const DELETE_SPEED = 40;
+    const PAUSE = 2200;
+
+    const getData = () => {
+      const lang = document.documentElement.lang || 'ru';
+      if (lang === 'uk') return DATA_UA;
+      if (lang === 'en') return DATA_EN;
+      return DATA_RU;
+    };
+
+    const getLabel = (key) => {
+      const lang = document.documentElement.lang || 'ru';
+      if (lang === 'ru') {
+        const map = {
+          'stat.communities': 'комьюнити',
+          'stat.reach': 'суммарный охват',
+          'stat.cpl': 'за юзера',
+          'stat.pilot': 'пилот',
+          'stat.platforms': 'площадки',
+          'stat.focus': 'фокус'
+        };
+        return map[key] || key;
+      }
+      if (lang === 'uk') {
+        const map = {
+          'stat.communities': "ком'юніті",
+          'stat.reach': 'загальне охоплення',
+          'stat.cpl': 'за користувача',
+          'stat.pilot': 'пілот',
+          'stat.platforms': 'майданчики',
+          'stat.focus': 'фокус'
+        };
+        return map[key] || key;
+      }
+      return (DICTS[lang] && DICTS[lang][key]) || (DICTS.en && DICTS.en[key]) || key;
+    };
+
+    const loopTerm = (ts) => {
+      if (!last) last = ts;
+      const delta = ts - last;
+      if (delta < (isDeleting ? DELETE_SPEED : TYPE_SPEED)) {
+        requestAnimationFrame(loopTerm);
+        return;
+      }
+      last = ts;
+      const DATA = getData();
+      const cur = DATA[idx];
+      const label = getLabel(cur.labelKey);
+      let text = (cur.num + ' :: ' + label);
+      if (isDeleting) {
+        text = text.slice(0, charIdx - 1);
+        charIdx--;
+        if (charIdx === 0) {
+          isDeleting = false;
+          idx = (idx + 1) % DATA.length;
+          term.href = DATA[idx].href;
+        }
+      } else {
+        text = text.slice(0, charIdx + 1);
+        charIdx++;
+        if (charIdx === cur.num.length + label.length + 4) {
+          isDeleting = true;
+          last = ts;
+          setTimeout(() => { last = 0; }, PAUSE);
+        }
+      }
+      termOutput.textContent = text;
+      requestAnimationFrame(loopTerm);
+    };
+    term.href = getData()[0].href;
+    requestAnimationFrame(loopTerm);
   }
 
   // Глобальный фон: поле частиц на весь сайт, реагирует на курсор.
