@@ -1033,6 +1033,10 @@
     const fctx = fxCanvas.getContext('2d');
     const FX_COUNT = 70;
     const FX_LINK = 140;
+    // body { zoom: 0.95 } — координаты канваса и clientX/Y живут в разных
+    // пространствах, поэтому всё пересчитываем через Z.
+    const Z = parseFloat(getComputedStyle(document.body).zoom) || 1;
+    let fxW = 0, fxH = 0;
     let fxPts = [];
     const mouse = { x: -9999, y: -9999, active: false };
     let accRGB = '34,211,238';
@@ -1049,9 +1053,9 @@
         x: mouse.x + (Math.random() - 0.5) * 14,
         y: mouse.y + (Math.random() - 0.5) * 14,
         vx: (Math.random() - 0.5) * 0.6,
-        vy: -(0.4 + Math.random() * 0.9),
+        vy: -(0.15 + Math.random() * 0.35),
         life: 0,
-        max: 40 + Math.random() * 30,
+        max: 90 + Math.random() * 60,
         ch: GLYPHS[Math.floor(Math.random() * GLYPHS.length)],
         size: 10 + Math.random() * 6,
         hot: Math.random() < 0.3
@@ -1060,13 +1064,16 @@
 
     const fxResize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const w = window.innerWidth, h = window.innerHeight;
-      fxCanvas.width = w * dpr;
-      fxCanvas.height = h * dpr;
+      fxW = window.innerWidth / Z;
+      fxH = window.innerHeight / Z;
+      fxCanvas.width = Math.ceil(fxW * dpr);
+      fxCanvas.height = Math.ceil(fxH * dpr);
+      fxCanvas.style.width = fxW + 'px';
+      fxCanvas.style.height = fxH + 'px';
       fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       fxPts = Array.from({ length: FX_COUNT }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
+        x: Math.random() * fxW,
+        y: Math.random() * fxH,
         vx: (Math.random() - 0.5) * 0.25,
         vy: (Math.random() - 0.5) * 0.25,
         r: Math.random() * 1.6 + 0.6
@@ -1074,7 +1081,7 @@
     };
 
     const fxDraw = () => {
-      const w = window.innerWidth, h = window.innerHeight;
+      const w = fxW, h = fxH;
       fctx.clearRect(0, 0, w, h);
 
       for (const p of fxPts) {
@@ -1111,7 +1118,7 @@
 
       // Глифы-шлейф: спавним пока курсор активен, рисуем с затуханием.
       const now = performance.now();
-      if (mouse.active && now - lastGlyph > 45) {
+      if (mouse.active && now - lastGlyph > 70) {
         spawnGlyph();
         lastGlyph = now;
       }
@@ -1133,8 +1140,8 @@
     };
 
     window.addEventListener('pointermove', (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
+      mouse.x = e.clientX / Z;
+      mouse.y = e.clientY / Z;
       mouse.active = true;
     }, { passive: true });
     window.addEventListener('pointerleave', () => { mouse.active = false; });
