@@ -1022,10 +1022,9 @@ html[data-theme="light"] .service:hover {
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--text-hi);
-  border-top: 1px solid var(--line);
-  padding-top: 56px;
+  padding-top: 40px;
   text-align: right;
-  margin-top: 40px;
+  padding-right: 24px;
 }
 .contact__foot a { color: inherit; text-decoration: underline; }
 .contact__foot a:hover { color: #c8ff3d; }
