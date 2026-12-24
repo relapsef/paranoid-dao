@@ -981,18 +981,16 @@
 
   onScroll();
 
-  // Якорные ссылки: скролл без # в URL.
-  // Если у ссылки есть data-scroll-offset — используем кастомный скролл.
-  // Иначе — нативный браузерный (учитывает scroll-margin-top).
+  // Якорные ссылки: кастомный скролл с учётом шапки.
   document.querySelectorAll('a[href^="#"]').forEach(a => {
     a.addEventListener('click', e => {
-      if (a.dataset.scrollOffset === undefined) return; // нативный скролл
       const target = document.querySelector(a.getAttribute('href'));
       if (!target) return;
       e.preventDefault();
-      const off = +a.dataset.scrollOffset;
+      const headerH = 80; // высота шапки
+      const top = target.getBoundingClientRect().top + window.scrollY - headerH;
       window.scrollTo({
-        top: Math.max(0, target.offsetTop - off),
+        top: Math.max(0, top),
         behavior: 'smooth'
       });
       history.replaceState(null, '', location.pathname);
