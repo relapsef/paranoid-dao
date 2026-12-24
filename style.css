@@ -997,7 +997,7 @@ html[data-theme="light"] .service:hover {
 #services { scroll-margin-top: 100px; }
 #cases { scroll-margin-top: 100px; }
 #process { scroll-margin-top: 120px; }
-#faq { scroll-margin-top: 140px; }
+#faq { scroll-margin-top: 60px; }
 #contact { scroll-margin-top: 60px; }
 .contact__sidebar {
   display: flex;
