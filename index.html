@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Anton&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=125">
+  <link rel="stylesheet" href="style.css?v=126">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -141,6 +141,9 @@
         <div class="term__body" id="termBody"></div>
       </div>
     </div>
+    <a class="hero__scroll" href="#about" aria-label="Scroll down">
+      <span data-i18n="hero.scroll">листай</span><i>↓</i>
+    </a>
     <div class="hero__marquee" aria-hidden="true">
       <div class="marquee__track">
         <span data-i18n="marquee">РЕКЛАМА / ПОСЕВЫ / КРЕАТИВ / МЕДИАПЛАН / ТРАФИК / АНАЛИТИКА / </span><span data-i18n="marquee">РЕКЛАМА / ПОСЕВЫ / КРЕАТИВ / МЕДИАПЛАН / ТРАФИК / АНАЛИТИКА / </span>
@@ -259,19 +262,19 @@
       <p class="section__label" data-i18n="faq.label">05 / FAQ</p>
       <h2 class="section__title" data-i18n-html="faq.title">Частые<br>вопросы.</h2>
       <div class="faq__list">
-        <details class="faq__item">
+        <details class="faq__item" name="faq">
           <summary data-i18n="faq.q1">Что такое Paranoid DAO?</summary>
           <p data-i18n="faq.a1">Мы маркетинговое агентство. Запускаем рекламу и посевы в различных Telegram, X и YouTube каналах для Web3-проектов. Без инфоцыганщины — показываем медиаплан и отчитываемся цифрами.</p>
         </details>
-        <details class="faq__item">
+        <details class="faq__item" name="faq">
           <summary data-i18n="faq.q2">Как проходит работа?</summary>
           <p data-i18n="faq.a2">Бриф (задача, бюджет, сроки) → сбор заявок от каналов и медиаплан → согласование размещений → запуск и отчёт с цифрами.</p>
         </details>
-        <details class="faq__item">
+        <details class="faq__item" name="faq">
           <summary data-i18n="faq.q3">Сколько стоит запуск?</summary>
           <p data-i18n="faq.a3">Начать пробную версию можно и от $100 (тест на одном или нескольких каналах), чтобы позже сделать крупный запуск. Основные кампании — от бюджета проекта: средний чек по кейсам $120–$1 375. Точную смету даём после брифа.</p>
         </details>
-        <details class="faq__item">
+        <details class="faq__item" name="faq">
           <summary data-i18n="faq.q4">С какими нишами работаем?</summary>
           <p data-i18n="faq.a4">Среди владельцев каналов и инфлюенсеров есть авторы тем: трейдинг, аирдропы, арбитраж, ИИ, обучение Twitter и другие. Подбираем площадки под нишу вашего проекта — примеры каналов на странице «Каналы».</p>
         </details>
@@ -345,6 +348,7 @@
     "stat.pilotNum": "from $100",
     "stat.pilot": "pilot",
     "term.prompt": "$ >>",
+    "hero.scroll": "scroll",
     "marquee": "ADS / SEEDING / CREATIVE / MEDIA PLAN / TRAFFIC / ANALYTICS / ",
 
     "about.label": "01 / About",
@@ -481,6 +485,7 @@
     "stat.pilotNum": "від $100",
     "stat.pilot": "пілот",
     "term.prompt": "$ >>",
+    "hero.scroll": "гортай",
     "marquee": "РЕКЛАМА / ПОСІВИ / КРЕАТИВ / МЕДІАПЛАН / ТРАФІК / АНАЛІТИКА / ",
 
     "about.label": "01 / Про нас",
