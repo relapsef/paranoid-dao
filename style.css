@@ -479,12 +479,12 @@ html[data-theme="light"] .term__body::after { display: none; }
 .section {
   position: relative;
   padding: 180px 0;
-  scroll-margin-top: -50px;
+  scroll-margin-top: -80px;
   transform-origin: 50% 100%;
 }
 
 .section--tall {
-  scroll-margin-top: -100px;
+  scroll-margin-top: -140px;
 }
 
 .section--last {
@@ -981,6 +981,14 @@ html[data-theme="light"] .service:hover {
   .section--last { padding-bottom: 50px; scroll-margin-top: -80px; }
   .contact__form-row { grid-template-columns: 1fr; }
 }
+
+/* Индивидуальные отступы для якорей */
+#about { scroll-margin-top: -80px; }
+#services { scroll-margin-top: -100px; }
+#cases { scroll-margin-top: -100px; }
+#process { scroll-margin-top: -120px; }
+#faq { scroll-margin-top: -140px; }
+#contact { scroll-margin-top: -120px; }
 .contact__links {
   display: flex;
   gap: 16px;
