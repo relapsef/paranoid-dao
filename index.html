@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Anton&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=136">
+  <link rel="stylesheet" href="style.css?v=137">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -829,14 +829,14 @@
     scrollQueued = true;
     requestAnimationFrame(() => {
       scrollQueued = false;
-      const y = window.scrollY + 140;
+      const y = window.scrollY + 200; // точка проверки: 200px от верха экрана
       let current = sections[0];
       for (const s of sections) {
-        // Секция считается активной, если её ВИДИМЫЙ контент (после padding) в зоне
+        // Секция активна, если её видимый контент (после padding-top) выше точки проверки
         const cs = getComputedStyle(s);
         const padTop = parseFloat(cs.paddingTop) || 0;
         const contentTop = s.offsetTop + padTop;
-        if (contentTop <= y + 100) current = s; // +100 для буфера
+        if (contentTop <= y) current = s;
       }
       links.forEach(a => {
         a.style.opacity = a.getAttribute('href') === '#' + current.id ? '1' : '0.5';
