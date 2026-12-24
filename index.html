@@ -829,9 +829,10 @@
     scrollQueued = true;
     requestAnimationFrame(() => {
       scrollQueued = false;
-      const y = window.scrollY + 120;
+      const y = window.scrollY + 140; // учётом шапки + часть padding
       let current = sections[0];
       for (const s of sections) {
+        // Секция считается активной, если её начало (с учётом padding) видно
         if (s.offsetTop <= y) current = s;
       }
       links.forEach(a => {
