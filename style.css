@@ -487,6 +487,10 @@ section[id] { scroll-margin-top: 110px; }
 .section--tall {
   scroll-margin-top: -160px;
 }
+
+.section--last {
+  padding-bottom: 80px;
+}
 .section > .container { position: relative; z-index: 1; }
 
 /* Гигантская фоновая типографика */
@@ -973,6 +977,8 @@ html[data-theme="light"] .service:hover {
   overflow: hidden;
 }
 @media (max-width: 640px) {
+  .section { padding: 110px 0; }
+  .section--last { padding-bottom: 50px; }
   .contact__form-row { grid-template-columns: 1fr; }
 }
 .contact__links {
