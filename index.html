@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Anton&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=128">
+  <link rel="stylesheet" href="style.css?v=129">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -93,7 +93,7 @@
         <a href="#cases" data-i18n="nav.cases">Кейсы</a>
         <a href="communities/" data-i18n="nav.network">Каналы</a>
         <a href="#process" data-i18n="nav.process">Как работаем</a>
-        <a href="#faq" data-i18n="nav.faq">FAQ</a>
+        <a href="#faq" data-i18n="nav.faq" data-scroll-offset="-60">FAQ</a>
         <a href="#contact" data-i18n="nav.contact">Контакты</a>
       </nav>
       <div class="header__actions">
@@ -142,7 +142,8 @@
       </div>
     </div>
     <a class="hero__scroll" href="#about" aria-label="Scroll down">
-      <span data-i18n="hero.scroll">листай</span><i>↓</i>
+      <span class="hero__scroll-badge" aria-hidden="true">↓</span>
+      <span class="hero__scroll-text" data-i18n="hero.scroll">листай</span>
     </a>
     <div class="hero__marquee" aria-hidden="true">
       <div class="marquee__track">
@@ -256,10 +257,10 @@
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="faq">
     <div class="section__ghost section__ghost--right">faq</div>
     <div class="container">
-      <p class="section__label" id="faq" data-i18n="faq.label">05 / FAQ</p>
+      <p class="section__label" data-i18n="faq.label">05 / FAQ</p>
       <h2 class="section__title" data-i18n-html="faq.title">Частые<br>вопросы.</h2>
       <div class="faq__list">
         <details class="faq__item" name="faq">
@@ -959,8 +960,9 @@
       // Скроллим по layout-координатам (offsetTop), а не scrollIntoView:
       // у секций есть 3D-transform, из-за него scrollIntoView целится
       // в визуальную позицию и может «промахнуться» на соседний раздел.
+      const off = a.dataset.scrollOffset !== undefined ? +a.dataset.scrollOffset : 120;
       window.scrollTo({
-        top: Math.max(0, target.offsetTop - 120),
+        top: Math.max(0, target.offsetTop - off),
         behavior: 'smooth'
       });
       history.replaceState(null, '', location.pathname);
