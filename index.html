@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Anton&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=123">
+  <link rel="stylesheet" href="style.css?v=124">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -51,6 +51,34 @@
     "url": "https://paranoidao.xyz/"
   }
   </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Что такое Paranoid DAO?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Небольшая крипто-маркетинговая команда. Запускаем рекламу и посевы в 300+ каналах Telegram, X и YouTube для Web3-проектов." }
+      },
+      {
+        "@type": "Question",
+        "name": "Как проходит работа?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Бриф, сбор заявок от каналов и медиаплан, согласование размещений, запуск и отчёт с цифрами." }
+      },
+      {
+        "@type": "Question",
+        "name": "Сколько стоит запуск?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Пилот — от $100. Основные кампании — от бюджета проекта, средний чек по кейсам $120–$1 375." }
+      },
+      {
+        "@type": "Question",
+        "name": "Какие кейсы и каналы есть?",
+        "acceptedAnswer": { "@type": "Answer", "text": "TonMarket, StarSnow, Casa Exchange, RickExchange. Сеть — 300+ крипто и AI-каналов." }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
 
@@ -65,6 +93,7 @@
         <a href="#cases" data-i18n="nav.cases">Кейсы</a>
         <a href="communities/" data-i18n="nav.network">Каналы</a>
         <a href="#process" data-i18n="nav.process">Как работаем</a>
+        <a href="#faq" data-i18n="nav.faq">FAQ</a>
         <a href="#contact" data-i18n="nav.contact">Контакты</a>
       </nav>
       <div class="header__actions">
@@ -224,10 +253,36 @@
     </div>
   </section>
 
+  <section class="section" id="faq">
+    <div class="section__ghost section__ghost--right">faq</div>
+    <div class="container">
+      <p class="section__label" data-i18n="faq.label">05 / FAQ</p>
+      <h2 class="section__title" data-i18n-html="faq.title">Частые<br>вопросы.</h2>
+      <div class="faq__list">
+        <details class="faq__item">
+          <summary data-i18n="faq.q1">Что такое Paranoid DAO?</summary>
+          <p data-i18n="faq.a1">Небольшая крипто-маркетинговая команда. Запускаем рекламу и посевы в 300+ каналах Telegram, X и YouTube для Web3-проектов. Без инфоцыганщины — показываем медиаплан и отчитываемся цифрами.</p>
+        </details>
+        <details class="faq__item">
+          <summary data-i18n="faq.q2">Как проходит работа?</summary>
+          <p data-i18n="faq.a2">Бриф (задача, бюджет, сроки) → сбор заявок от каналов и медиаплан → согласование размещений → запуск и отчёт с цифрами.</p>
+        </details>
+        <details class="faq__item">
+          <summary data-i18n="faq.q3">Сколько стоит запуск?</summary>
+          <p data-i18n="faq.a3">Пилот — от $100 (тест на одном или нескольких каналах). Основные кампании — от бюджета проекта: средний чек по кейсам $120–$1 375. Точную смету даём после брифа.</p>
+        </details>
+        <details class="faq__item">
+          <summary data-i18n="faq.q4">Какие кейсы и каналы есть?</summary>
+          <p data-i18n="faq.a4">Кейсы: TonMarket (70+ юзеров, $120), StarSnow (120+ юзеров, $145), Casa Exchange (50+ заявок, $1 375), RickExchange. Сеть — 300+ крипто и AI-каналов, примеры на странице «Каналы».</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="contact">
     <div class="section__ghost section__ghost--right">paranoid</div>
     <div class="container contact">
-      <p class="section__label" data-i18n="contact.label">05 / Контакты</p>
+      <p class="section__label" data-i18n="contact.label">06 / Контакты</p>
       <h2 class="section__title" data-i18n-html="contact.title">Есть задача?<br>Пишите.</h2>
       <p class="contact__text" data-i18n="contact.text">
         Расскажите про проект, бюджет и сроки. Соберем медиаплан
@@ -268,6 +323,7 @@
     "nav.network": "Channels",
     "nav.process": "How we work",
     "nav.contact": "Contact",
+    "nav.faq": "FAQ",
     "btn.contact": "Get in touch",
     "btn.cases": "Cases",
     "btn.tgdm": "DM me",
@@ -369,7 +425,17 @@
     "step4.title": "04 / Control",
     "step4.desc": "We verify spec compliance and deliver a report with numbers.",
 
-    "contact.label": "05 / Contact",
+    "contact.label": "06 / Contact",
+    "faq.label": "05 / FAQ",
+    "faq.title": "Frequently<br>asked questions.",
+    "faq.q1": "What is Paranoid DAO?",
+    "faq.a1": "A small crypto marketing team. We run ads and seeding across 300+ channels on Telegram, X and YouTube for Web3 projects. No fluff — we show the media plan and report real numbers.",
+    "faq.q2": "How does the process work?",
+    "faq.a2": "Brief (task, budget, deadline) → collecting bids from channels and a media plan → placement approval → launch and a report with numbers.",
+    "faq.q3": "How much does a launch cost?",
+    "faq.a3": "Pilot — from $100 (a test on one or several channels). Main campaigns — from your project budget: average case spend is $120–$1,375. We give an exact estimate after the brief.",
+    "faq.q4": "What cases and channels do you have?",
+    "faq.a4": "Cases: TonMarket (70+ users, $120), StarSnow (120+ users, $145), Casa Exchange (50+ leads, $1,375), RickExchange. Network — 300+ crypto and AI channels; examples on the Channels page.",
     "contact.title": "Got a project?<br>Write us.",
     "contact.text": "Tell us about your project, budget and timeline. We'll build a media plan across crypto channels and get back with an offer. Not sure about budget? You can start with a test on a single channel.",
     "form.projectPh": "Project / website or TG link",
@@ -393,6 +459,7 @@
     "nav.network": "Канали",
     "nav.process": "Як працюємо",
     "nav.contact": "Контакти",
+    "nav.faq": "FAQ",
     "btn.contact": "Зв'язатися",
     "btn.cases": "Кейси",
     "btn.tgdm": "Написати в ЛС",
@@ -494,7 +561,17 @@
     "step4.title": "04 / Контроль",
     "step4.desc": "Перевіряємо виконання умов за ТЗ і віддаємо звіти з цифрами.",
 
-    "contact.label": "05 / Контакти",
+    "contact.label": "06 / Контакти",
+    "faq.label": "05 / FAQ",
+    "faq.title": "Часті<br>питання.",
+    "faq.q1": "Що таке Paranoid DAO?",
+    "faq.a1": "Невелика крипто-маркетингова команда. Запускаємо рекламу та посіви в 300+ каналах Telegram, X та YouTube для Web3-проєктів. Без зайвого — показуємо медіаплан і звітуємо цифрами.",
+    "faq.q2": "Як проходить робота?",
+    "faq.a2": "Бриф (задача, бюджет, дедлайн) → збір заявок від каналів і медіаплан → узгодження розміщень → запуск і звіт із цифрами.",
+    "faq.q3": "Скільки коштує запуск?",
+    "faq.a3": "Пілот — від $100 (тест на одному або кількох каналах). Основні кампанії — від бюджету проєкту: середній чек за кейсами $120–$1 375. Точний кошторис даємо після брифу.",
+    "faq.q4": "Які кейси та канали є?",
+    "faq.a4": "Кейси: TonMarket (70+ користувачів, $120), StarSnow (120+ користувачів, $145), Casa Exchange (50+ заявок, $1 375), RickExchange. Мережа — 300+ крипто та AI-каналів, приклади на сторінці «Канали».",
     "contact.title": "Є задача?<br>Пишіть.",
     "contact.text": "Розкажіть про свій проєкт, бюджет і терміни. Ми зберемо медіаплан по крипто-каналах і надішлемо пропозицію. Не впевнені з бюджетом? Можна почати з тесту на одному каналі.",
     "form.projectPh": "Проєкт / сайт або посилання на TG",
@@ -1328,7 +1405,7 @@
   }
 
   // Блоки, появляющиеся при скролле. Карточки кейсов имеют свой reveal на мобильных.
-  var sel = '.section__label, .section__title, .about__grid > p, .service, .dao__item, .cases__bento, .cases__note, .pilot__text, .pilot .btn, .contact__text, .contact__links, .contact__foot';
+  var sel = '.section__label, .section__title, .about__grid > p, .service, .dao__item, .cases__bento, .cases__note, .pilot__text, .pilot .btn, .contact__text, .contact__links, .contact__foot, .faq__item';
   var els = Array.prototype.slice.call(document.querySelectorAll(sel));
   var parents = [];
   var counts = [];

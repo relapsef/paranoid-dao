@@ -841,6 +841,46 @@ html[data-theme="light"] .service:hover {
   box-shadow: 0 2px 4px rgba(20,20,16,0.08), 0 12px 32px rgba(20,20,16,0.08);
 }
 
+/* ---------- FAQ ---------- */
+.faq__list {
+  max-width: 780px;
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.faq__item { border-bottom: 1px solid var(--line); }
+.faq__item summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 22px 8px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-hi);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  transition: color .2s;
+}
+.faq__item summary:hover { color: var(--acc); }
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary::after {
+  content: '+';
+  font-family: "Courier New", monospace;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--acc);
+  transition: transform .25s ease;
+  flex-shrink: 0;
+}
+.faq__item[open] summary::after { transform: rotate(45deg); }
+.faq__item p {
+  padding: 0 8px 26px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-soft);
+  max-width: 640px;
+}
+
 /* ---------- Contact ---------- */
 .contact { text-align: center; padding-bottom: 12px; }
 .contact__text {
