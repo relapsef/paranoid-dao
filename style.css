@@ -1024,6 +1024,7 @@ html[data-theme="light"] .service:hover {
   color: var(--text-hi);
   border-top: 1px solid var(--line);
   padding-top: 56px;
+  text-align: right;
 }
 .contact__foot a { color: inherit; text-decoration: underline; }
 .contact__foot a:hover { color: #c8ff3d; }
