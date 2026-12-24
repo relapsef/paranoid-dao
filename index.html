@@ -826,29 +826,35 @@
     planetSpin.style.transform = 'rotate(' + (progress * 360) + 'deg)';
   };
 
-  // Подсветка активного пункта меню через Intersection Observer
+  // Подсветка активного пункта меню — секция ближе к центру экрана
   const navLinks = document.querySelectorAll('.nav a[href^="#"]');
   const navSections = [...navLinks]
     .map(a => document.querySelector(a.getAttribute('href')))
     .filter(Boolean);
 
-  const navObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const id = entry.target.id;
-        navLinks.forEach(a => {
-          a.style.opacity = a.getAttribute('href') === '#' + id ? '1' : '0.5';
-        });
+  const updateNavActive = () => {
+    const vh = window.innerHeight;
+    const centerY = window.scrollY + vh / 2;
+    let closest = navSections[0];
+    let minDist = Infinity;
+    for (const s of navSections) {
+      const cs = getComputedStyle(s);
+      const padTop = parseFloat(cs.paddingTop) || 0;
+      const contentTop = s.offsetTop + padTop;
+      const contentBottom = s.offsetTop + s.offsetHeight;
+      const contentCenter = (contentTop + contentBottom) / 2;
+      const dist = Math.abs(contentCenter - centerY);
+      if (dist < minDist) {
+        minDist = dist;
+        closest = s;
       }
+    }
+    navLinks.forEach(a => {
+      a.style.opacity = a.getAttribute('href') === '#' + closest.id ? '1' : '0.5';
     });
-  }, {
-    rootMargin: '-100px 0px -50% 0px', // активируем когда секция в верхней половине
-    threshold: 0
-  });
+  };
 
-  navSections.forEach(s => navObserver.observe(s));
-
-  // Скролл-обработчик для 3D и планеты
+  // Скролл-обработчик для 3D, планеты и навигации
   let scrollQueued = false;
   const onScroll = () => {
     if (scrollQueued) return;
@@ -857,11 +863,12 @@
       scrollQueued = false;
       updatePlanet();
       updateSections3D();
+      updateNavActive();
     });
   };
 
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', updatePlanet);
+  window.addEventListener('resize', () => { updatePlanet(); updateNavActive(); });
 
   // 3D-переход секций: при появлении в вьюпорте «встают» из перспективы.
   const contentSections = document.querySelectorAll('.section');
