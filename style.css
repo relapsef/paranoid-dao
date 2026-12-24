@@ -932,13 +932,18 @@ html[data-theme="light"] .service:hover {
   font-size: 17px;
   color: var(--text-dim);
 }
+.contact__grid {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 40px;
+  text-align: left;
+  align-items: start;
+}
 .contact__form {
   max-width: 640px;
-  margin: 0 auto 36px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  text-align: left;
 }
 .contact__form-row {
   display: grid;
@@ -980,6 +985,8 @@ html[data-theme="light"] .service:hover {
   .section { padding: 110px 0; }
   .section--last { padding-bottom: 50px; scroll-margin-top: -80px; }
   .contact__form-row { grid-template-columns: 1fr; }
+  .contact__grid { grid-template-columns: 1fr; gap: 24px; }
+  .contact__links { flex-direction: row; flex-wrap: wrap; }
 }
 
 /* Индивидуальные отступы для якорей */
@@ -988,13 +995,16 @@ html[data-theme="light"] .service:hover {
 #cases { scroll-margin-top: 100px; }
 #process { scroll-margin-top: 120px; }
 #faq { scroll-margin-top: 140px; }
-#contact { scroll-margin-top: 100px; }
+#contact { scroll-margin-top: 80px; }
+.contact__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 .contact__links {
   display: flex;
-  gap: 16px;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin-bottom: 24px;
+  flex-direction: column;
+  gap: 12px;
 }
 .contact__form-legal {
   font-size: 12px;
