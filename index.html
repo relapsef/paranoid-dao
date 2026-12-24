@@ -831,13 +831,16 @@
       scrollQueued = false;
       const y = window.scrollY + 200; // точка проверки: 200px от верха экрана
       let current = sections[0];
+      console.log('SCROLL DEBUG: scrollY=', window.scrollY, 'y=', y);
       for (const s of sections) {
         // Секция активна, если её видимый контент (после padding-top) выше точки проверки
         const cs = getComputedStyle(s);
         const padTop = parseFloat(cs.paddingTop) || 0;
         const contentTop = s.offsetTop + padTop;
+        console.log('  section', s.id, 'offsetTop=', s.offsetTop, 'padTop=', padTop, 'contentTop=', contentTop, 'active=', contentTop <= y);
         if (contentTop <= y) current = s;
       }
+      console.log('  CURRENT:', current.id);
       links.forEach(a => {
         a.style.opacity = a.getAttribute('href') === '#' + current.id ? '1' : '0.5';
       });
