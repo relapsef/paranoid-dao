@@ -483,6 +483,10 @@ section[id] { scroll-margin-top: 110px; }
   scroll-margin-top: -80px;
   transform-origin: 50% 100%;
 }
+
+.section--tall {
+  scroll-margin-top: -160px;
+}
 .section > .container { position: relative; z-index: 1; }
 
 /* Гигантская фоновая типографика */
