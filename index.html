@@ -869,6 +869,12 @@
 
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', updatePlanet);
+
+  // 3D-переход секций: при появлении в вьюпорте «встают» из перспективы.
+  const contentSections = document.querySelectorAll('.section');
+  const updateSections3D = () => {
+    const vh = window.innerHeight;
+    const sy = window.scrollY;
     for (const s of contentSections) {
       const top = s.offsetTop - sy;
       const h = s.offsetHeight;
@@ -886,8 +892,7 @@
     }
   };
 
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', updatePlanet);
+  onScroll();
   // Карта сообществ в «О нас»: тихие частицы на фоне текста.
   const aboutCanvas = document.getElementById('aboutCanvas');
   if (aboutCanvas) {
