@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Anton&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=141">
+  <link rel="stylesheet" href="style.css?v=142">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -822,45 +822,53 @@
     planetSpin.style.transform = 'rotate(' + (progress * 360) + 'deg)';
   };
 
-  // Скролл-обработчик через requestAnimationFrame: не чаще 1 раза за кадр.
+  // Подсветка активного пункта меню через Intersection Observer
+  const navLinks = document.querySelectorAll('.nav a[href^="#"]');
+  const navSections = [...navLinks]
+    .map(a => document.querySelector(a.getAttribute('href')))
+    .filter(Boolean);
+
+  const navObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navLinks.forEach(a => {
+          a.style.opacity = a.getAttribute('href') === '#' + id ? '1' : '0.5';
+        });
+      }
+    });
+  }, {
+    rootMargin: '-100px 0px -50% 0px', // активируем когда секция в верхней половине
+    threshold: 0
+  });
+
+  navSections.forEach(s => navObserver.observe(s));
+
+  // Планета у секции услуг: оборот зависит от скролла.
+  const servicesSection = document.getElementById('services');
+  const planetSpin = document.querySelector('.planet__spin');
+
+  const updatePlanet = () => {
+    if (!servicesSection || !planetSpin) return;
+    const top = servicesSection.offsetTop - window.scrollY;
+    const progress = Math.min(Math.max((window.innerHeight - top) / (servicesSection.offsetHeight + window.innerHeight), 0), 1);
+    planetSpin.style.transform = 'rotate(' + (progress * 360) + 'deg)';
+  };
+
+  // Скролл-обработчик для 3D и планеты
   let scrollQueued = false;
   const onScroll = () => {
     if (scrollQueued) return;
     scrollQueued = true;
     requestAnimationFrame(() => {
       scrollQueued = false;
-      const y = window.scrollY + 200; // точка проверки: 200px от верха экрана
-      let current = sections[0];
-      let maxVisible = 0;
-      const vh = window.innerHeight;
-      for (const s of sections) {
-        const cs = getComputedStyle(s);
-        const padTop = parseFloat(cs.paddingTop) || 0;
-        const contentTop = s.offsetTop + padTop;
-        const contentBottom = s.offsetTop + s.offsetHeight;
-        // Вычисляем какая часть секции видна в вьюпорте
-        const visibleTop = Math.max(contentTop, window.scrollY);
-        const visibleBottom = Math.min(contentBottom, window.scrollY + vh);
-        const visibleHeight = Math.max(0, visibleBottom - visibleTop);
-        const visibleRatio = visibleHeight / (contentBottom - contentTop);
-        if (visibleRatio > maxVisible) {
-          maxVisible = visibleRatio;
-          current = s;
-        }
-      }
-      links.forEach(a => {
-        a.style.opacity = a.getAttribute('href') === '#' + current.id ? '1' : '0.5';
-      });
       updatePlanet();
       updateSections3D();
     });
   };
 
-  // 3D-переход секций: при появлении в вьюпорте «встают» из перспективы.
-  const contentSections = document.querySelectorAll('.section');
-  const updateSections3D = () => {
-    const vh = window.innerHeight;
-    const sy = window.scrollY;
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', updatePlanet);
     for (const s of contentSections) {
       const top = s.offsetTop - sy;
       const h = s.offsetHeight;
