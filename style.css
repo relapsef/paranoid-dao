@@ -393,25 +393,34 @@ html[data-theme="light"] .term__body::after { display: none; }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   margin-top: auto;
-  padding-bottom: 14px;
+  padding-bottom: 16px;
   font-family: "Courier New", monospace;
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--text-hi);
   text-decoration: none;
   transition: color .25s ease;
 }
 .hero__scroll:hover { color: var(--acc); }
 .hero__scroll i {
   font-style: normal;
-  animation: scrollHint 1.6s ease-in-out infinite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--acc);
+  border-radius: 50%;
+  font-size: 15px;
+  color: var(--acc);
+  animation: scrollHint 1.4s ease-in-out infinite;
 }
 @keyframes scrollHint {
-  0%, 100% { transform: translateY(0); opacity: .5; }
-  50% { transform: translateY(4px); opacity: 1; }
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(5px); opacity: .35; }
 }
 .hero__marquee {
   position: relative;
