@@ -476,7 +476,6 @@ html[data-theme="light"] .term__body::after { display: none; }
 }
 
 /* ---------- Sections ---------- */
-section[id] { scroll-margin-top: 110px; }
 .section {
   position: relative;
   padding: 180px 0;
