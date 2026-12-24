@@ -480,6 +480,7 @@ section[id] { scroll-margin-top: 110px; }
 .section {
   position: relative;
   padding: 180px 0;
+  scroll-margin-top: -80px;
   transform-origin: 50% 100%;
 }
 .section > .container { position: relative; z-index: 1; }
