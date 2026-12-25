@@ -659,6 +659,28 @@ html[data-theme="light"] .planet__spin {
 }
 .service p { font-size: 15px; color: var(--text-soft); }
 
+/* Мягкое свечение за курсором на карточках услуг и кейсов */
+@property --mx { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --my { syntax: '<length>'; inherits: true; initial-value: -120px; }
+.service, .case-card { position: relative; }
+.service::before, .case-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(240px circle at var(--mx) var(--my),
+    rgba(var(--acc-rgb), .14), transparent 70%);
+  opacity: 0;
+  transition: opacity .4s ease, --mx .18s ease-out, --my .18s ease-out;
+  pointer-events: none;
+  z-index: 0;
+}
+.service:hover::before, .case-card:hover::before { opacity: 1; }
+.service > * { position: relative; z-index: 1; }
+@media (hover: none) {
+  .service::before, .case-card::before { display: none; }
+}
+
 /* Кейсы: сводка + фичерд-карточки + бегущая строка */
 .cases__bento {
   display: flex;
