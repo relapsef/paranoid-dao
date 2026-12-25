@@ -406,16 +406,9 @@
     "case3.stats": "$1,375 · CPL ~$27.5",
     "case3.note": "9 channels",
     "case3.usersLabel": "leads",
-    "case4.stats": "$205 · CPL —",
-    "case4.note": "8 channels, ad post",
-    "case4.usersLabel": "channels",
     "cases.sumUsers": "users and leads brought to projects",
     "cases.sumBudget": "total budget across 4 campaigns",
-    "cases.alsoRan": "// also ran campaigns for",
-    "cases.nextProject": "Next project",
-    "cases.nextAd": "ad post",
-    "cases.nextSeeding": "seeding",
-    "cases.nextNative": "native post",
+    "cases.trustTitle": "Those who trust us with their time and money",
     "cases.cta": "Your project? Pilot from $100",
     "case.hover": "Hover for details",
     "case.tap": "Tap for details",
@@ -548,16 +541,9 @@
     "case3.stats": "$1 375 · CPL ~$27,5",
     "case3.note": "9 каналів",
     "case3.usersLabel": "заявок",
-    "case4.stats": "$205 · CPL —",
-    "case4.note": "8 каналів, рекламний пост",
-    "case4.usersLabel": "каналів",
     "cases.sumUsers": "користувачів і заявок залучено в проєкти",
     "cases.sumBudget": "загальний бюджет по 4 кампаніях",
-    "cases.alsoRan": "// також запускали кампанії для",
-    "cases.nextProject": "Наступний проєкт",
-    "cases.nextAd": "рекламний пост",
-    "cases.nextSeeding": "посіви",
-    "cases.nextNative": "нативний пост",
+    "cases.trustTitle": "Ті, хто довіряє нам свій час і гроші",
     "cases.cta": "Ваш проєкт? Пілот від $100",
     "case.hover": "Наведіть для деталей",
     "case.tap": "Торкніться для деталей",
@@ -627,13 +613,8 @@
       stats: '$1 375 · CPL ~$27', note: '9 каналов', channels: 9,
       statsKey: 'case3.stats', noteKey: 'case3.note', glow: '#3a8f5f', av: '#3a8f5f' }
   ];
-  const ALSO_RAN = [
-    { name: 'RickExchange', icon: 'rick.jpg', url: 'https://t.me/RickExchange',
-      note: '8 каналов, рекламный пост', noteKey: 'case4.note' },
-    { name: 'Следующий проект', nameKey: 'cases.nextProject', note: 'рекламный пост', noteKey: 'cases.nextAd' },
-    { name: 'Следующий проект', nameKey: 'cases.nextProject', note: 'посевы', noteKey: 'cases.nextSeeding' },
-    { name: 'Следующий проект', nameKey: 'cases.nextProject', note: 'нативный пост', noteKey: 'cases.nextNative' }
-  ];
+  // Блок доверия: заявление + бегущая строка реальных проектов.
+  const TRUST_NAMES = [...CASES_DATA.map(c => c.name), 'RickExchange'];
   (function renderCases() {
     const grid = document.getElementById('casesBento');
     if (!grid) return;
@@ -644,8 +625,8 @@
       if (i18nKey) e.setAttribute('data-i18n', i18nKey);
       return e;
     };
-    const avatar = (c, cls) => {
-      const a = mk('span', cls || 'cases__av');
+    const avatar = c => {
+      const a = mk('span', 'cases__av');
       a.style.background = c.av || c.glow || '#566573';
       if (c.icon) {
         const img = document.createElement('img');
@@ -713,18 +694,14 @@
       row.appendChild(card);
     });
     grid.appendChild(row);
-    // Бегущая строка остальных кампаний
-    const mq = mk('div', 'cases__mq');
-    mq.appendChild(mk('p', 'cases__mq-label', '// также запускали кампании для', 'cases.alsoRan'));
+    // Блок доверия: заявление + бегущая строка реальных проектов.
+    const trust = mk('div', 'cases__trust');
+    trust.appendChild(mk('p', 'cases__trust-title',
+      'Те, кто доверяет нам время и деньги', 'cases.trustTitle'));
     const track = mk('div', 'cases__track');
     const buildChips = () => {
-      ALSO_RAN.forEach(c => {
-        const chip = c.url ? mk('a', 'case-chip') : mk('span', 'case-chip');
-        if (c.url) { chip.href = c.url; chip.target = '_blank'; chip.rel = 'noopener noreferrer'; }
-        chip.appendChild(avatar(c, 'cases__av cases__av--sm'));
-        chip.appendChild(mk('span', 'case-chip__name', c.name || '', c.nameKey));
-        chip.appendChild(mk('small', null, c.note || '', c.noteKey));
-        track.appendChild(chip);
+      TRUST_NAMES.forEach(n => {
+        track.appendChild(mk('span', 'case-chip case-chip--name', n));
       });
       const cta = mk('a', 'case-chip case-chip--cta');
       cta.href = '#contact';
@@ -732,8 +709,8 @@
       track.appendChild(cta);
     };
     for (let i = 0; i < 4; i++) buildChips(); // 4 копии — чтобы строка была шире экрана и шла по кругу
-    mq.appendChild(track);
-    grid.appendChild(mq);
+    trust.appendChild(track);
+    grid.appendChild(trust);
   })();
 
   // Сохраняем оригинальные (русские) тексты при загрузке.
