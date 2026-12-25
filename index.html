@@ -82,6 +82,8 @@
 </head>
 <body>
 
+  <canvas class="fx" id="fxCanvas" aria-hidden="true"></canvas>
+
   <header class="header">
     <div class="container header__inner">
       <a href="#top" class="logo"><img src="paranoid-logo.png" alt="" class="logo__img">PARANOID<span>DAO</span></a>
@@ -116,6 +118,7 @@
   </header>
 
   <section class="hero" id="top">
+    <canvas class="hero__canvas" id="heroCanvas" aria-hidden="true"></canvas>
     <div class="container">
       <p class="hero__label" data-i18n="hero.label">// маркетинговое агентство</p>
       <h1 class="hero__title" data-i18n-html="hero.title">МЫ ЗНАЕМ,<br>ГДЕ ВАША<br>АУДИТОРИЯ.</h1>
@@ -1138,6 +1141,89 @@
     countEls.forEach(el => io.observe(el));
   }
 
+  // Анимированный фон hero: частицы и связи между ними.
+  const canvas = document.getElementById('heroCanvas');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    const hero = canvas.parentElement;
+    const COUNT = 55;
+    const LINK = 120;
+    const SPEED = 0.4;
+    let pts = [];
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const w = hero.clientWidth, h = hero.clientHeight;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pts = Array.from({ length: COUNT }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * SPEED,
+        vy: (Math.random() - 0.5) * SPEED,
+        r: Math.random() * 2 + 0.8
+      }));
+    };
+
+    const draw = () => {
+      const w = hero.clientWidth, h = hero.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      for (const p of pts) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < -20) p.x = w + 20;
+        if (p.x > w + 20) p.x = -20;
+        if (p.y < -20) p.y = h + 20;
+        if (p.y > h + 20) p.y = -20;
+      }
+
+      ctx.lineWidth = 1;
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          const a = pts[i], b = pts[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < LINK) {
+            ctx.strokeStyle = 'rgba(' + particleRGB + ',' + ((1 - d / LINK) * 0.28).toFixed(3) + ')';
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      ctx.fillStyle = 'rgba(' + particleRGB + ',0.6)';
+      for (const p of pts) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    // Не рисуем кадры, когда hero за пределами экрана.
+    let heroVisible = true;
+    new IntersectionObserver(entries => {
+      heroVisible = entries[0].isIntersecting;
+    }, { threshold: 0 }).observe(hero);
+
+    const loop = () => {
+      if (heroVisible) draw();
+      requestAnimationFrame(loop);
+    };
+
+    resize();
+    window.addEventListener('resize', resize);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      draw();
+    } else {
+      loop();
+    }
+  }
+
   // Терминал в hero: сценарии команд с печатью и выводом.
   const termBody = document.getElementById('termBody');
   if (termBody) {
@@ -1279,6 +1365,153 @@
   }
 
 
+  
+
+  // Глобальный фон: поле частиц на весь сайт, реагирует на курсор.
+  // Отключается на тач-устройствах и при prefers-reduced-motion.
+  const fxCanvas = document.getElementById('fxCanvas');
+  if (fxCanvas && !window.matchMedia('(pointer: coarse)').matches
+      && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const fctx = fxCanvas.getContext('2d');
+    const FX_COUNT = 70;
+    const FX_LINK = 140;
+    // body { zoom: 0.95 } — координаты канваса и clientX/Y живут в разных
+    // пространствах, поэтому всё пересчитываем через Z.
+    const Z = parseFloat(getComputedStyle(document.body).zoom) || 1;
+    let fxW = 0, fxH = 0;
+    let fxPts = [];
+    const mouse = { x: -9999, y: -9999, active: false };
+    let accRGB = '34,211,238';
+
+    // Шлейф глифов за курсором — «цифровой выхлоп» терминала/хакерского дампа.
+    const GLYPHS = '01{}<>$#_+-=ABCDEF/\\|@*~^%&';
+    const glyphs = [];
+    const MAX_GLYPHS = 50;
+    let lastGlyph = 0;
+
+    const spawnGlyph = () => {
+      if (glyphs.length >= MAX_GLYPHS || !mouse.active) return;
+      glyphs.push({
+        x: mouse.x + (Math.random() - 0.5) * 14,
+        y: mouse.y + (Math.random() - 0.5) * 14,
+        vx: (Math.random() - 0.5) * 0.6,
+        vy: -(0.15 + Math.random() * 0.35),
+        life: 0,
+        max: 90 + Math.random() * 60,
+        ch: GLYPHS[Math.floor(Math.random() * GLYPHS.length)],
+        size: 10 + Math.random() * 6,
+        hot: Math.random() < 0.3
+      });
+    };
+
+    const fxResize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      fxW = window.innerWidth / Z;
+      fxH = window.innerHeight / Z;
+      fxCanvas.width = Math.ceil(fxW * dpr);
+      fxCanvas.height = Math.ceil(fxH * dpr);
+      fxCanvas.style.width = fxW + 'px';
+      fxCanvas.style.height = fxH + 'px';
+      fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fxPts = Array.from({ length: FX_COUNT }, () => ({
+        x: Math.random() * fxW,
+        y: Math.random() * fxH,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25,
+        r: Math.random() * 1.6 + 0.6
+      }));
+    };
+
+    const fxDraw = () => {
+      const w = fxW, h = fxH;
+      fctx.clearRect(0, 0, w, h);
+
+      for (const p of fxPts) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < -20) p.x = w + 20;
+        if (p.x > w + 20) p.x = -20;
+        if (p.y < -20) p.y = h + 20;
+        if (p.y > h + 20) p.y = -20;
+      }
+
+      fctx.lineWidth = 1;
+      for (let i = 0; i < fxPts.length; i++) {
+        for (let j = i + 1; j < fxPts.length; j++) {
+          const a = fxPts[i], b = fxPts[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < FX_LINK) {
+            const base = (1 - d / FX_LINK) * 0.2;
+            fctx.strokeStyle = 'rgba(' + particleRGB + ',' + base.toFixed(3) + ')';
+            fctx.beginPath();
+            fctx.moveTo(a.x, a.y);
+            fctx.lineTo(b.x, b.y);
+            fctx.stroke();
+          }
+        }
+      }
+
+      for (const p of fxPts) {
+        fctx.fillStyle = 'rgba(' + particleRGB + ',0.4)';
+        fctx.beginPath();
+        fctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        fctx.fill();
+      }
+
+      // Глифы-шлейф: спавним пока курсор активен, рисуем с затуханием.
+      const now = performance.now();
+      if (mouse.active && now - lastGlyph > 70) {
+        spawnGlyph();
+        lastGlyph = now;
+      }
+      fctx.textAlign = 'center';
+      for (let i = glyphs.length - 1; i >= 0; i--) {
+        const g = glyphs[i];
+        g.life++;
+        g.x += g.vx;
+        g.y += g.vy;
+        if (g.life >= g.max) { glyphs.splice(i, 1); continue; }
+        const t = g.life / g.max;
+        const alpha = (1 - t) * (g.hot ? 0.85 : 0.55);
+        fctx.fillStyle = g.hot
+          ? 'rgba(' + accRGB + ',' + alpha.toFixed(3) + ')'
+          : 'rgba(' + particleRGB + ',' + alpha.toFixed(3) + ')';
+        fctx.font = g.size + 'px "Courier New", monospace';
+        fctx.fillText(g.ch, g.x, g.y);
+      }
+    };
+
+    window.addEventListener('pointermove', (e) => {
+      mouse.x = e.clientX / Z;
+      mouse.y = e.clientY / Z;
+      mouse.active = true;
+    }, { passive: true });
+    window.addEventListener('pointerleave', () => { mouse.active = false; });
+    window.addEventListener('resize', fxResize);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) requestAnimationFrame(fxLoop);
+    });
+
+    const fxLoop = () => {
+      if (!document.hidden) {
+        fxDraw();
+        requestAnimationFrame(fxLoop);
+      }
+    };
+
+    // Цвет акцента из CSS-переменной (обновляется при смене темы).
+    const syncAcc = () => {
+      const v = getComputedStyle(document.documentElement)
+        .getPropertyValue('--acc-rgb').trim();
+      if (v) accRGB = v;
+    };
+    syncAcc();
+    new MutationObserver(syncAcc)
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    fxResize();
+    fxLoop();
+  }
   </script>
 <script>
 // Scroll reveal: плавное появление блоков при скролле.
