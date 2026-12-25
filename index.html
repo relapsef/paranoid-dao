@@ -409,6 +409,7 @@
     "cases.sumUsers": "users and leads brought to projects",
     "cases.sumBudget": "total budget across 4 campaigns",
     "cases.trustTitle": "Those who trust us with their time and money",
+    "cases.trustSub": "They trust us with budgets and key business goals. We deliver.",
     "cases.cta": "Your project? Pilot from $100",
     "case.hover": "Hover for details",
     "case.tap": "Tap for details",
@@ -543,7 +544,8 @@
     "case3.usersLabel": "заявок",
     "cases.sumUsers": "користувачів і заявок залучено в проєкти",
     "cases.sumBudget": "загальний бюджет по 4 кампаніях",
-    "cases.trustTitle": "Ті, хто довіряє нам свій час і гроші",
+    "cases.trustTitle": "Ті, хто довіряють нам свій час і гроші",
+    "cases.trustSub": "Довіряють нам бюджети та ключові бізнес-цілі. Виправдовуємо.",
     "cases.cta": "Ваш проєкт? Пілот від $100",
     "case.hover": "Наведіть для деталей",
     "case.tap": "Торкніться для деталей",
@@ -613,8 +615,13 @@
       stats: '$1 375 · CPL ~$27', note: '9 каналов', channels: 9,
       statsKey: 'case3.stats', noteKey: 'case3.note', glow: '#3a8f5f', av: '#3a8f5f' }
   ];
-  // Блок доверия: заявление + бегущая строка реальных проектов.
-  const TRUST_NAMES = [...CASES_DATA.map(c => c.name), 'RickExchange'];
+  // Блок доверия: заявление + логотипы партнёров.
+  const TRUST_LOGOS = [
+    { name: 'StarSnow', icon: 'starsnow-new.jpg', url: 'https://t.me/starsnowshop_bot' },
+    { name: 'TonMarket', icon: 'tonmarket-icon.png', url: 'https://t.me/TonMarketIo_bot' },
+    { name: 'Casa Exchange', icon: 'casa.jpg', url: 'https://casa-exchange.com' },
+    { name: 'RickExchange', icon: null, url: 'https://t.me/RickExchange' } // без логотипа — покажем имя
+  ];
   (function renderCases() {
     const grid = document.getElementById('casesBento');
     if (!grid) return;
@@ -694,22 +701,30 @@
       row.appendChild(card);
     });
     grid.appendChild(row);
-    // Блок доверия: заявление + бегущая строка реальных проектов.
+    // Блок доверия: заявление + логотипы партнёров.
     const trust = mk('div', 'cases__trust');
     trust.appendChild(mk('p', 'cases__trust-title',
-      'Те, кто доверяет нам время и деньги', 'cases.trustTitle'));
-    const track = mk('div', 'cases__track');
-    const buildChips = () => {
-      TRUST_NAMES.forEach(n => {
-        track.appendChild(mk('span', 'case-chip case-chip--name', n));
-      });
-      const cta = mk('a', 'case-chip case-chip--cta');
-      cta.href = '#contact';
-      cta.appendChild(mk('span', 'case-chip__name', 'Ваш проект? Пилот от $100', 'cases.cta'));
-      track.appendChild(cta);
-    };
-    for (let i = 0; i < 4; i++) buildChips(); // 4 копии — чтобы строка была шире экрана и шла по кругу
-    trust.appendChild(track);
+      'Те, кто доверяют нам время и деньги', 'cases.trustTitle'));
+    trust.appendChild(mk('p', 'cases__trust-sub',
+      'Доверяют нам бюджеты и ключевые бизнес-цели. Оправдываем.', 'cases.trustSub'));
+    const logos = mk('div', 'cases__logos');
+    TRUST_LOGOS.forEach(l => {
+      const item = mk('a', 'cases__logo-item');
+      item.href = l.url;
+      item.target = '_blank';
+      item.rel = 'noopener noreferrer';
+      if (l.icon) {
+        const img = document.createElement('img');
+        img.src = l.icon; img.alt = l.name;
+        img.className = 'cases__logo-img';
+        item.appendChild(img);
+      } else {
+        const txt = mk('span', 'cases__logo-text', l.name);
+        item.appendChild(txt);
+      }
+      logos.appendChild(item);
+    });
+    trust.appendChild(logos);
     grid.appendChild(trust);
   })();
 

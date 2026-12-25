@@ -866,8 +866,8 @@ html[data-theme="light"] .case-card__row span:last-child { color: #1a1a1a; }
   .term__bar { font-size: 11px; }
 }
 
-/* Блок доверия: заявление + бегущая строка проектов */
-.cases__trust { margin-top: 8px; overflow: hidden; }
+/* Блок доверия: заявление + логотипы партнёров */
+.cases__trust { margin-top: 8px; }
 .cases__trust-title {
   font-family: Anton, sans-serif;
   font-size: clamp(30px, 4.6vw, 54px);
@@ -876,46 +876,53 @@ html[data-theme="light"] .case-card__row span:last-child { color: #1a1a1a; }
   text-transform: uppercase;
   color: var(--text);
   text-align: center;
-  margin: 8px 0 28px;
+  margin: 8px 0 12px;
 }
-.cases__track {
+.cases__trust-sub {
+  font-family: "Courier New", monospace;
+  font-size: 14px;
+  color: var(--text-dim);
+  text-align: center;
+  margin: 0 0 24px;
+}
+.cases__logos {
   display: flex;
-  gap: 8px;
-  width: max-content;
-  animation: marquee 40s linear infinite;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px 32px;
+  max-width: 1000px;
+  margin: 0 auto;
 }
-.cases__trust:hover .cases__track { animation-play-state: paused; }
-.case-chip {
-  display: inline-flex;
+.cases__logo-item {
+  display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
   flex: 0 0 auto;
-  padding: 6px 12px 6px 6px;
+  height: 48px;
+  min-width: 100px;
+  padding: 8px 16px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--panel);
-  color: var(--text);
+  color: var(--text-dim);
   text-decoration: none;
-  font-size: 13px;
+  transition: border-color 0.2s ease, color 0.2s ease;
 }
-.case-chip:hover { border-color: var(--text-dim); }
-.case-chip small { font-size: 11px; color: var(--muted); }
-.case-chip--cta {
-  border-style: dashed;
-  border-color: var(--acc);
-  color: var(--acc);
-  padding-left: 12px;
+.cases__logo-item:hover {
+  border-color: var(--text-dim);
+  color: var(--text);
 }
-.case-chip__name { font-weight: 600; }
-.case-chip--name {
+.cases__logo-img {
+  max-height: 100%;
+  max-width: 120px;
+  object-fit: contain;
+}
+.cases__logo-text {
   font-family: Anton, sans-serif;
-  font-size: 15px;
+  font-size: 16px;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  padding: 8px 16px;
-  color: var(--text-dim);
 }
-.case-chip--name:hover { color: var(--text); border-color: var(--text-dim); }
 
 .cases__note {
   margin: 20px auto 0;
