@@ -790,6 +790,74 @@ html[data-theme="light"] .bento__tag {
   border-color: rgba(0,0,0,.2);
 }
 
+/* Раскрывающиеся карточки кейсов */
+.case-card { cursor: pointer; }
+.case-card__summary {
+  list-style: none;
+  cursor: pointer;
+}
+.case-card__summary::-webkit-details-marker { display: none; }
+.case-card__summary:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+.case-card__toggle {
+  flex: 0 0 auto;
+  width: 20px;
+  text-align: center;
+  font-family: "Courier New", monospace;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--acc);
+  align-self: center;
+}
+.case-card__toggle::before { content: '+'; }
+details[open] > .case-card__summary .case-card__toggle::before { content: '\2212'; }
+.case-card__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .28s ease;
+}
+.case-card__inner { overflow: hidden; min-height: 0; }
+details[open] > .case-card__body { grid-template-rows: 1fr; }
+.case-card__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,.12);
+}
+.case-card__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+}
+.case-card__row span:first-child { color: #9a9a94; }
+.case-card__row span:last-child { color: #e8e8e4; text-align: right; }
+.case-card__link {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--acc);
+  text-decoration: none;
+}
+.case-card__link:hover { text-decoration: underline; }
+.case-card__link:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+html[data-theme="light"] .case-card__rows { border-top-color: rgba(0,0,0,.12); }
+html[data-theme="light"] .case-card__row span:first-child { color: #6a6a64; }
+html[data-theme="light"] .case-card__row span:last-child { color: #1a1a1a; }
+@media (prefers-reduced-motion: reduce) {
+  .case-card__body { transition: none; }
+}
+
 @media (max-width: 640px) {
   .cases__sum-item--right { text-align: left; }
   .bento__num { font-size: 30px; }
@@ -1301,6 +1369,48 @@ html[data-theme="light"] .channel-card__badge {
   font-size: 13px;
   color: var(--text-dim);
 }
+
+/* Фильтры платформ */
+.channels__filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.filter-btn {
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: color .2s, border-color .2s;
+}
+.filter-btn:hover { color: var(--text); border-color: var(--text-dim); }
+.filter-btn.is-active {
+  color: var(--acc);
+  border-color: var(--acc);
+}
+.filter-btn:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+.channels__grid [hidden] { display: none; }
+.channels__empty {
+  margin-top: 24px;
+  padding: 28px 20px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+.channels__empty[hidden] { display: none; }
+
 @media (max-width: 640px) {
   .channels__grid { grid-template-columns: 1fr; }
   .channel-card { padding: 12px; }

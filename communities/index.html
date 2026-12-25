@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://paranoidao.xyz/communities/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Anton&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../style.css?v=152">
+  <link rel="stylesheet" href="../style.css?v=153">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="../favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -54,7 +54,16 @@
   <section class="section" style="padding-top: 24px; padding-bottom: 72px;">
     <div class="container">
       <p class="section__label" data-i18n="net.gridLabel">// примеры сообществ</p>
+      <div class="channels__filters" role="group" aria-label="Фильтр по платформе" data-i18n-aria="net.filterLabel">
+        <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true" data-i18n="net.filterAll">Все</button>
+        <button class="filter-btn" type="button" data-filter="telegram" aria-pressed="false">Telegram</button>
+        <button class="filter-btn" type="button" data-filter="youtube" aria-pressed="false">YouTube</button>
+        <button class="filter-btn" type="button" data-filter="x" aria-pressed="false">X</button>
+      </div>
       <div class="channels__grid" id="channelsGrid"></div>
+      <div class="channels__empty" id="channelsEmpty" hidden>
+        <p data-i18n="net.filterEmpty">На этой платформе пока нет примеров — полный список 300+ комьюнити по запросу.</p>
+      </div>
       <div style="text-align:center; margin-top: 32px;">
         <a href="https://t.me/relapseqq" target="_blank" rel="noopener" class="btn" data-i18n="net.btn">Запросить список каналов</a>
       </div>
@@ -115,7 +124,10 @@
     "chanMore.niche": "full base of 300+ communities — list on request",
     "net.statCommunities": "communities",
     "net.statSubs": "subscribers",
-    "net.own": "my channel"
+    "net.own": "my channel",
+    "net.filterLabel": "Filter by platform",
+    "net.filterAll": "All",
+    "net.filterEmpty": "No examples on this platform yet — the full list of 300+ communities is available on request."
   };
 
   const UK = {
@@ -144,7 +156,10 @@
     "chanMore.niche": "повна база 300+ ком'юніті — список на запит",
     "net.statCommunities": "ком'юніті",
     "net.statSubs": "підписників",
-    "net.own": "мій канал"
+    "net.own": "мій канал",
+    "net.filterLabel": "Фільтр за платформою",
+    "net.filterAll": "Усі",
+    "net.filterEmpty": "На цій платформі поки немає прикладів — повний список 300+ ком'юніті за запитом."
   };
 
   const themeToggle = document.getElementById('themeToggle');
@@ -222,6 +237,7 @@
       if (c.more) {
         const tile = document.createElement('div');
         tile.className = 'channel-card channel-card--more';
+        tile.dataset.platform = '';
         const t = document.createElement('span');
         t.className = 'channel-card__more-title';
         t.textContent = 'и другие…';
@@ -236,6 +252,7 @@
       }
       const card = document.createElement('a');
       card.className = 'channel-card';
+      card.dataset.platform = (c.platform || '').toLowerCase();
       card.href = c.url;
       card.target = '_blank';
       card.rel = 'noopener noreferrer';
@@ -288,11 +305,31 @@
     });
   })();
 
-  const i18nEls = [...document.querySelectorAll('[data-i18n], [data-i18n-html]')];
+  // Фильтры по платформе: без перезагрузки, «more»-плитка видна только в «Все».
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const emptyBox = document.getElementById('channelsEmpty');
+  function applyFilter(f) {
+    filterBtns.forEach(b => {
+      const on = b.dataset.filter === f;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    let shown = 0;
+    document.querySelectorAll('#channelsGrid .channel-card').forEach(card => {
+      const vis = f === 'all' ? true : card.dataset.platform === f;
+      card.hidden = !vis;
+      if (vis) shown++;
+    });
+    if (emptyBox) emptyBox.hidden = shown > 0;
+  }
+  filterBtns.forEach(b => b.addEventListener('click', () => applyFilter(b.dataset.filter)));
+
+  const i18nEls = [...document.querySelectorAll('[data-i18n], [data-i18n-html], [data-i18n-aria]')];
   const original = new Map(i18nEls.map(el => {
     const entries = [];
     if (el.hasAttribute('data-i18n')) entries.push(['data-i18n', el.textContent]);
     if (el.hasAttribute('data-i18n-html')) entries.push(['data-i18n-html', el.innerHTML]);
+    if (el.hasAttribute('data-i18n-aria')) entries.push(['data-i18n-aria', el.getAttribute('aria-label')]);
     return [el, entries];
   }));
 
@@ -313,6 +350,7 @@
         const value = lang === 'ru' ? ruText : (DICTS[lang] && DICTS[lang][key]);
         if (value === undefined) continue;
         if (attr === 'data-i18n') el.textContent = value;
+        else if (attr === 'data-i18n-aria') el.setAttribute('aria-label', value);
         else el.innerHTML = value;
       }
     }
