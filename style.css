@@ -47,14 +47,6 @@ html[data-theme="light"] {
 
 ::selection { background: var(--acc); color: #04121a; }
 
-/* Глобальный FX-канвас: поле частиц за всем контентом */
-.fx {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
 html { scroll-behavior: smooth; overflow-x: clip; }
 
 body {
