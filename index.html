@@ -118,7 +118,6 @@
   </header>
 
   <section class="hero" id="top">
-    <canvas class="hero__canvas" id="heroCanvas" aria-hidden="true"></canvas>
     <div class="container">
       <p class="hero__label" data-i18n="hero.label">// маркетинговое агентство</p>
       <h1 class="hero__title" data-i18n-html="hero.title">МЫ ЗНАЕМ,<br>ГДЕ ВАША<br>АУДИТОРИЯ.</h1>
@@ -1141,89 +1140,6 @@
     countEls.forEach(el => io.observe(el));
   }
 
-  // Анимированный фон hero: частицы и связи между ними.
-  const canvas = document.getElementById('heroCanvas');
-  if (canvas) {
-    const ctx = canvas.getContext('2d');
-    const hero = canvas.parentElement;
-    const COUNT = 55;
-    const LINK = 120;
-    const SPEED = 0.4;
-    let pts = [];
-
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const w = hero.clientWidth, h = hero.clientHeight;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      canvas.style.width = w + 'px';
-      canvas.style.height = h + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      pts = Array.from({ length: COUNT }, () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        vx: (Math.random() - 0.5) * SPEED,
-        vy: (Math.random() - 0.5) * SPEED,
-        r: Math.random() * 2 + 0.8
-      }));
-    };
-
-    const draw = () => {
-      const w = hero.clientWidth, h = hero.clientHeight;
-      ctx.clearRect(0, 0, w, h);
-
-      for (const p of pts) {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < -20) p.x = w + 20;
-        if (p.x > w + 20) p.x = -20;
-        if (p.y < -20) p.y = h + 20;
-        if (p.y > h + 20) p.y = -20;
-      }
-
-      ctx.lineWidth = 1;
-      for (let i = 0; i < pts.length; i++) {
-        for (let j = i + 1; j < pts.length; j++) {
-          const a = pts[i], b = pts[j];
-          const d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d < LINK) {
-            ctx.strokeStyle = 'rgba(' + particleRGB + ',' + ((1 - d / LINK) * 0.28).toFixed(3) + ')';
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
-          }
-        }
-      }
-
-      ctx.fillStyle = 'rgba(' + particleRGB + ',0.6)';
-      for (const p of pts) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    };
-
-    // Не рисуем кадры, когда hero за пределами экрана.
-    let heroVisible = true;
-    new IntersectionObserver(entries => {
-      heroVisible = entries[0].isIntersecting;
-    }, { threshold: 0 }).observe(hero);
-
-    const loop = () => {
-      if (heroVisible) draw();
-      requestAnimationFrame(loop);
-    };
-
-    resize();
-    window.addEventListener('resize', resize);
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      draw();
-    } else {
-      loop();
-    }
-  }
-
   // Терминал в hero: сценарии команд с печатью и выводом.
   const termBody = document.getElementById('termBody');
   if (termBody) {
@@ -1365,150 +1281,150 @@
   }
 
 
-  // Глобальный фон: поле частиц на весь сайт, реагирует на курсор.
-  // Отключается на тач-устройствах и при prefers-reduced-motion.
+  // Фон DotGrid: статичная сетка точек; точки рядом с курсором мягко
+  // подсвечиваются акцентом. На тач-устройствах и при reduced-motion —
+  // только статичная сетка без реакции.
   const fxCanvas = document.getElementById('fxCanvas');
-  if (fxCanvas && !window.matchMedia('(pointer: coarse)').matches
-      && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (fxCanvas) {
     const fctx = fxCanvas.getContext('2d');
-    const FX_COUNT = 70;
-    const FX_LINK = 140;
-    // body { zoom: 0.95 } — координаты канваса и clientX/Y живут в разных
+    // body { zoom: 0.95 } — координаты канваса и clientX/Y в разных
     // пространствах, поэтому всё пересчитываем через Z.
     const Z = parseFloat(getComputedStyle(document.body).zoom) || 1;
-    let fxW = 0, fxH = 0;
-    let fxPts = [];
-    const mouse = { x: -9999, y: -9999, active: false };
+    const STEP = 30;    // шаг сетки
+    const RADIUS = 130; // радиус реакции
+    const DOT_R = 1.2;
+    const OFF = STEP / 2;
+    let fxW = 0, fxH = 0, cols = 0, rows = 0;
     let accRGB = '34,211,238';
+    const base = document.createElement('canvas');
+    const bctx = base.getContext('2d');
+    const energy = new Map();
+    const mouse = { x: -9999, y: -9999, seen: false };
+    let moved = false;
+    let rafId = 0;
 
-    // Шлейф глифов за курсором — «цифровой выхлоп» терминала/хакерского дампа.
-    const GLYPHS = '01{}<>$#_+-=ABCDEF/\\|@*~^%&';
-    const glyphs = [];
-    const MAX_GLYPHS = 50;
-    let lastGlyph = 0;
+    const syncColors = () => {
+      const cs = getComputedStyle(document.documentElement);
+      accRGB = cs.getPropertyValue('--acc-rgb').trim() || accRGB;
+      particleRGB = cs.getPropertyValue('--particle-rgb').trim() || particleRGB;
+      if (fxW) { drawBase(); drawFrame(); }
+    };
 
-    const spawnGlyph = () => {
-      if (glyphs.length >= MAX_GLYPHS || !mouse.active) return;
-      glyphs.push({
-        x: mouse.x + (Math.random() - 0.5) * 14,
-        y: mouse.y + (Math.random() - 0.5) * 14,
-        vx: (Math.random() - 0.5) * 0.6,
-        vy: -(0.15 + Math.random() * 0.35),
-        life: 0,
-        max: 90 + Math.random() * 60,
-        ch: GLYPHS[Math.floor(Math.random() * GLYPHS.length)],
-        size: 10 + Math.random() * 6,
-        hot: Math.random() < 0.3
-      });
+    // Статичный слой: все точки фона, рисуется один раз на resize/тему.
+    const drawBase = () => {
+      bctx.clearRect(0, 0, fxW, fxH);
+      bctx.fillStyle = 'rgba(' + particleRGB + ',0.08)';
+      for (let y = OFF; y < fxH; y += STEP) {
+        for (let x = OFF; x < fxW; x += STEP) {
+          bctx.beginPath();
+          bctx.arc(x, y, DOT_R, 0, Math.PI * 2);
+          bctx.fill();
+        }
+      }
+    };
+
+    const drawFrame = () => {
+      fctx.clearRect(0, 0, fxW, fxH);
+      fctx.drawImage(base, 0, 0, fxW, fxH);
+      if (energy.size) {
+        fctx.fillStyle = 'rgba(' + accRGB + ',1)';
+        for (const [i, e] of energy) {
+          const gx = i % cols, gy = (i / cols) | 0;
+          fctx.globalAlpha = e * 0.5;
+          fctx.beginPath();
+          fctx.arc(gx * STEP + OFF, gy * STEP + OFF, DOT_R + e * 0.9, 0, Math.PI * 2);
+          fctx.fill();
+        }
+        fctx.globalAlpha = 1;
+      }
     };
 
     const fxResize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       fxW = window.innerWidth / Z;
       fxH = window.innerHeight / Z;
-      fxCanvas.width = Math.ceil(fxW * dpr);
-      fxCanvas.height = Math.ceil(fxH * dpr);
-      fxCanvas.style.width = fxW + 'px';
-      fxCanvas.style.height = fxH + 'px';
+      for (const c of [fxCanvas, base]) {
+        c.width = Math.ceil(fxW * dpr);
+        c.height = Math.ceil(fxH * dpr);
+        c.style.width = fxW + 'px';
+        c.style.height = fxH + 'px';
+      }
       fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      fxPts = Array.from({ length: FX_COUNT }, () => ({
-        x: Math.random() * fxW,
-        y: Math.random() * fxH,
-        vx: (Math.random() - 0.5) * 0.25,
-        vy: (Math.random() - 0.5) * 0.25,
-        r: Math.random() * 1.6 + 0.6
-      }));
+      bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(fxW / STEP) + 2;
+      rows = Math.ceil(fxH / STEP) + 2;
+      energy.clear();
+      drawBase();
+      drawFrame();
     };
 
-    const fxDraw = () => {
-      const w = fxW, h = fxH;
-      fctx.clearRect(0, 0, w, h);
-
-      for (const p of fxPts) {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < -20) p.x = w + 20;
-        if (p.x > w + 20) p.x = -20;
-        if (p.y < -20) p.y = h + 20;
-        if (p.y > h + 20) p.y = -20;
-      }
-
-      fctx.lineWidth = 1;
-      for (let i = 0; i < fxPts.length; i++) {
-        for (let j = i + 1; j < fxPts.length; j++) {
-          const a = fxPts[i], b = fxPts[j];
-          const d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d < FX_LINK) {
-            const base = (1 - d / FX_LINK) * 0.2;
-            fctx.strokeStyle = 'rgba(' + particleRGB + ',' + base.toFixed(3) + ')';
-            fctx.beginPath();
-            fctx.moveTo(a.x, a.y);
-            fctx.lineTo(b.x, b.y);
-            fctx.stroke();
-          }
+    // Обновляет энергии точек: атака быстрая, затухание тоже быстрое.
+    // Возвращает true, если значения ещё меняются.
+    const update = () => {
+      const mx = mouse.x, my = mouse.y;
+      const gx0 = Math.max(0, Math.floor((mx - RADIUS) / STEP) - 1);
+      const gx1 = Math.min(cols - 1, Math.ceil((mx + RADIUS) / STEP) + 1);
+      const gy0 = Math.max(0, Math.floor((my - RADIUS) / STEP) - 1);
+      const gy1 = Math.min(rows - 1, Math.ceil((my + RADIUS) / STEP) + 1);
+      for (let gy = gy0; gy <= gy1; gy++) {
+        for (let gx = gx0; gx <= gx1; gx++) {
+          const i = gy * cols + gx;
+          if (!energy.has(i)) energy.set(i, 0);
         }
       }
-
-      for (const p of fxPts) {
-        fctx.fillStyle = 'rgba(' + particleRGB + ',0.4)';
-        fctx.beginPath();
-        fctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        fctx.fill();
+      let settled = true;
+      for (const [i, e] of energy) {
+        const gx = i % cols, gy = (i / cols) | 0;
+        const d = Math.hypot(gx * STEP + OFF - mx, gy * STEP + OFF - my);
+        const target = d < RADIUS ? Math.min(1, (1 - d / RADIUS) * 1.2) : 0;
+        const nv = e + (target - e) * (target > e ? 0.25 : 0.14);
+        if (Math.abs(nv - e) > 0.002) settled = false;
+        if (nv > 0.02) energy.set(i, nv); else energy.delete(i);
       }
-
-      // Глифы-шлейф: спавним пока курсор активен, рисуем с затуханием.
-      const now = performance.now();
-      if (mouse.active && now - lastGlyph > 70) {
-        spawnGlyph();
-        lastGlyph = now;
-      }
-      fctx.textAlign = 'center';
-      for (let i = glyphs.length - 1; i >= 0; i--) {
-        const g = glyphs[i];
-        g.life++;
-        g.x += g.vx;
-        g.y += g.vy;
-        if (g.life >= g.max) { glyphs.splice(i, 1); continue; }
-        const t = g.life / g.max;
-        const alpha = (1 - t) * (g.hot ? 0.85 : 0.55);
-        fctx.fillStyle = g.hot
-          ? 'rgba(' + accRGB + ',' + alpha.toFixed(3) + ')'
-          : 'rgba(' + particleRGB + ',' + alpha.toFixed(3) + ')';
-        fctx.font = g.size + 'px "Courier New", monospace';
-        fctx.fillText(g.ch, g.x, g.y);
-      }
+      return !settled;
     };
 
-    window.addEventListener('pointermove', (e) => {
-      mouse.x = e.clientX / Z;
-      mouse.y = e.clientY / Z;
-      mouse.active = true;
-    }, { passive: true });
-    window.addEventListener('pointerleave', () => { mouse.active = false; });
+    const step = () => {
+      rafId = 0;
+      if (document.hidden) return;
+      const active = mouse.seen ? update() : false;
+      drawFrame();
+      // Крутим кадры только пока значения меняются или курсор движется.
+      // Устоявшиеся точки остаются на последнем кадре до следующего pointermove.
+      const keepGoing = energy.size > 0 && (active || moved);
+      moved = false;
+      if (keepGoing) rafId = requestAnimationFrame(step);
+    };
+    const kick = () => {
+      moved = true;
+      if (!rafId && !document.hidden) rafId = requestAnimationFrame(step);
+    };
+
+    const interactive = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+      && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (interactive) {
+      window.addEventListener('pointermove', (e) => {
+        mouse.x = e.clientX / Z;
+        mouse.y = e.clientY / Z;
+        mouse.seen = true;
+        kick();
+      }, { passive: true });
+      window.addEventListener('pointerleave', () => {
+        mouse.x = -9999; mouse.y = -9999;
+        kick();
+      });
+    }
     window.addEventListener('resize', fxResize);
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) requestAnimationFrame(fxLoop);
+      if (!document.hidden) kick();
     });
 
-    const fxLoop = () => {
-      if (!document.hidden) {
-        fxDraw();
-        requestAnimationFrame(fxLoop);
-      }
-    };
-
-    // Цвет акцента из CSS-переменной (обновляется при смене темы).
-    const syncAcc = () => {
-      const v = getComputedStyle(document.documentElement)
-        .getPropertyValue('--acc-rgb').trim();
-      if (v) accRGB = v;
-    };
-    syncAcc();
-    new MutationObserver(syncAcc)
+    syncColors();
+    new MutationObserver(syncColors)
       .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     fxResize();
-    fxLoop();
+    if (interactive) kick();
   }
   </script>
 <script>
