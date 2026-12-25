@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Anton&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=154">
+  <link rel="stylesheet" href="style.css?v=155">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -846,11 +846,6 @@
   }
 
   // Подсветка активного пункта меню при скролле.
-  const links = document.querySelectorAll('.nav a[href^="#"]');
-  const sections = [...links]
-    .map(a => document.querySelector(a.getAttribute('href')))
-    .filter(Boolean);
-
   // Планета у секции услуг: оборот зависит от скролла.
   const servicesSection = document.getElementById('services');
   const planetSpin = document.querySelector('.planet__spin');
@@ -868,27 +863,32 @@
     .map(a => document.querySelector(a.getAttribute('href')))
     .filter(Boolean);
 
-  const updateNavActive = () => {
-    const vh = window.innerHeight;
-    const centerY = window.scrollY + vh / 2;
-    let closest = navSections[0];
-    let minDist = Infinity;
-    for (const s of navSections) {
+  // Метрики секций для подсветки меню — кэшируем, padding/offset не меняются при скролле.
+  let navMetrics = [];
+  const buildNavMetrics = () => {
+    navMetrics = navSections.map(s => {
       const cs = getComputedStyle(s);
       const padTop = parseFloat(cs.paddingTop) || 0;
-      const contentTop = s.offsetTop + padTop;
-      const contentBottom = s.offsetTop + s.offsetHeight;
-      const contentCenter = (contentTop + contentBottom) / 2;
-      const dist = Math.abs(contentCenter - centerY);
-      if (dist < minDist) {
-        minDist = dist;
-        closest = s;
-      }
-    }
-    navLinks.forEach(a => {
-      a.style.opacity = a.getAttribute('href') === '#' + closest.id ? '1' : '0.5';
+      const contentCenter = s.offsetTop + (padTop + s.offsetHeight) / 2;
+      return { el: s, center: contentCenter };
     });
   };
+
+  const updateNavActive = () => {
+    const centerY = window.scrollY + window.innerHeight / 2;
+    let closest = navSections[0];
+    let minDist = Infinity;
+    for (const m of navMetrics) {
+      const dist = Math.abs(m.center - centerY);
+      if (dist < minDist) { minDist = dist; closest = m.el; }
+    }
+    if (!closest) return;
+    navLinks.forEach(a => {
+      a.style.opacity = a.getAttribute('href') === '#' + closest.id ? '1' : 0.5;
+    });
+  };
+  buildNavMetrics();
+  window.addEventListener('load', buildNavMetrics);
 
   // Скролл-обработчик для 3D, планеты и навигации
   let scrollQueued = false;
@@ -904,7 +904,7 @@
   };
 
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', () => { updatePlanet(); updateNavActive(); });
+  window.addEventListener('resize', () => { updatePlanet(); buildNavMetrics(); updateNavActive(); });
 
   // 3D-переход секций: при появлении в вьюпорте «встают» из перспективы.
   const contentSections = document.querySelectorAll('.section');
@@ -1349,9 +1349,17 @@
       ]));
     }
 
+    // Не крутим сценарии, пока hero за пределами экрана.
+    let termVisible = true;
+    const termHero = termBody.closest('.hero') || termBody;
+    new IntersectionObserver(entries => {
+      termVisible = entries[0].isIntersecting;
+    }, { threshold: 0 }).observe(termHero);
+
     async function run() {
       let i = 0;
       while (true) {
+        if (!termVisible) { await sleep(1000); continue; }
         await playScenario(SCENARIOS[i % SCENARIOS.length]);
         i++;
       }

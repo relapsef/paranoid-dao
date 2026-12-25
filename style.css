@@ -386,7 +386,6 @@ html[data-theme="light"] .term__body::after { display: none; }
   50%, 100% { opacity: 0; }
 }
 
-.hero__orbits { display: none; }
 .hero__scroll {
   position: relative;
   z-index: 1;
@@ -454,7 +453,6 @@ html[data-theme="light"] .term__body::after { display: none; }
     justify-self: center;
     align-self: center;
   }
-  .hero__orbits { display: none; }
   .term { max-width: 100%; }
 }
 .marquee__track {
@@ -764,20 +762,6 @@ html[data-theme="light"] .planet__spin {
   border-radius: 4px;
   padding: 1px 5px;
 }
-.bento__mono {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  font-weight: 800;
-  color: #fff;
-  background: rgba(255,255,255,.12);
-  border: 1px solid rgba(255,255,255,.18);
-}
 .bento__name { font-size: 15.5px; font-weight: 700; color: #fff; text-decoration: none; }
 .bento__name:hover { text-decoration: underline; }
 .bento__users { margin: 10px 0 14px; }
@@ -796,11 +780,6 @@ html[data-theme="light"] .bento__name { color: #0a0a0a; }
 html[data-theme="light"] .bento__sub,
 html[data-theme="light"] .bento__note { color: #6a6a64; }
 html[data-theme="light"] .bento__stats { color: #1a1a1a; }
-html[data-theme="light"] .bento__mono {
-  background: rgba(0,0,0,.06);
-  border-color: rgba(0,0,0,.14);
-  color: #0a0a0a;
-}
 html[data-theme="light"] .bento__foot { border-top-color: rgba(0,0,0,.12); }
 
 html[data-theme="light"] .cases__sum { background: #fff; border-color: rgba(0,0,0,.12); }
@@ -1229,15 +1208,6 @@ html[data-theme="light"] .service:hover {
   transform: translateX(4px);
   color: var(--text);
 }
-.channels__more {
-  margin-top: 32px;
-  font-family: "Courier New", monospace;
-  font-size: 14px;
-  color: var(--muted);
-  text-align: center;
-}
-.channels__more a { color: var(--text); }
-
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .header__inner { padding: 0 14px; }
@@ -1384,14 +1354,6 @@ html[data-theme="light"] .channel-card__badge {
 .channel-card--more:hover { transform: none; border-color: var(--line); }
 .channel-card__more-title { font-size: 20px; font-weight: 800; color: var(--text); }
 .channel-card__more-niche { font-size: 12.5px; color: var(--muted); }
-.channels__note {
-  margin-top: 44px;
-  text-align: center;
-  font-family: "Courier New", monospace;
-  font-size: 13px;
-  color: var(--text-dim);
-}
-
 /* Фильтры платформ */
 .channels__filters {
   display: flex;
