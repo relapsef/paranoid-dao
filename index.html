@@ -1291,7 +1291,7 @@
     // пространствах, поэтому всё пересчитываем через Z.
     const Z = parseFloat(getComputedStyle(document.body).zoom) || 1;
     const STEP = 30;    // шаг сетки
-    const RADIUS = 130; // радиус реакции
+    const RADIUS = 90;  // радиус реакции
     const OFF = STEP / 2;
     let fxW = 0, fxH = 0, cols = 0, rows = 0;
     let accRGB = '34,211,238';
@@ -1327,10 +1327,10 @@
     };
 
     // Статичный слой: все мягкие пятна фона, рисуется один раз на resize/тему.
-    const DOT_SIZE = 16;
+    const DOT_SIZE = 11;
     const drawBase = () => {
       bctx.clearRect(0, 0, fxW, fxH);
-      bctx.globalAlpha = 0.32;
+      bctx.globalAlpha = 0.16;
       for (let y = OFF; y < fxH; y += STEP) {
         for (let x = OFF; x < fxW; x += STEP) {
           bctx.drawImage(baseSprite, x - DOT_SIZE / 2, y - DOT_SIZE / 2, DOT_SIZE, DOT_SIZE);
@@ -1346,8 +1346,8 @@
         for (const [i, e] of energy) {
           const gx = i % cols, gy = (i / cols) | 0;
           const px = gx * STEP + OFF, py = gy * STEP + OFF;
-          const sz = DOT_SIZE + e * 14;
-          fctx.globalAlpha = Math.min(1, e * 0.75);
+          const sz = DOT_SIZE + e * 8;
+          fctx.globalAlpha = Math.min(1, e * 0.4);
           fctx.drawImage(accSprite, px - sz / 2, py - sz / 2, sz, sz);
         }
         fctx.globalAlpha = 1;
