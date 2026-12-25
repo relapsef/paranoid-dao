@@ -1292,7 +1292,6 @@
     const Z = parseFloat(getComputedStyle(document.body).zoom) || 1;
     const STEP = 30;    // шаг сетки
     const RADIUS = 130; // радиус реакции
-    const DOT_R = 1.2;
     const OFF = STEP / 2;
     let fxW = 0, fxH = 0, cols = 0, rows = 0;
     let accRGB = '34,211,238';
@@ -1302,47 +1301,54 @@
     const mouse = { x: -9999, y: -9999, seen: false };
     let moved = false;
     let rafId = 0;
+    let baseSprite = null, accSprite = null;
+
+    // Мягкий спрайт точки: радиальный градиент без резких краёв.
+    const makeSprite = (rgb) => {
+      const s = document.createElement('canvas');
+      s.width = s.height = 32;
+      const g = s.getContext('2d');
+      const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+      grad.addColorStop(0, 'rgba(' + rgb + ',0.6)');
+      grad.addColorStop(0.35, 'rgba(' + rgb + ',0.22)');
+      grad.addColorStop(1, 'rgba(' + rgb + ',0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 32, 32);
+      return s;
+    };
 
     const syncColors = () => {
       const cs = getComputedStyle(document.documentElement);
       accRGB = cs.getPropertyValue('--acc-rgb').trim() || accRGB;
       particleRGB = cs.getPropertyValue('--particle-rgb').trim() || particleRGB;
+      baseSprite = makeSprite(particleRGB);
+      accSprite = makeSprite(accRGB);
       if (fxW) { drawBase(); drawFrame(); }
     };
 
-    // Статичный слой: все точки фона, рисуется один раз на resize/тему.
+    // Статичный слой: все мягкие пятна фона, рисуется один раз на resize/тему.
+    const DOT_SIZE = 16;
     const drawBase = () => {
       bctx.clearRect(0, 0, fxW, fxH);
-      bctx.fillStyle = 'rgba(' + particleRGB + ',0.05)';
-      bctx.filter = 'blur(0.6px)';
+      bctx.globalAlpha = 0.32;
       for (let y = OFF; y < fxH; y += STEP) {
         for (let x = OFF; x < fxW; x += STEP) {
-          bctx.beginPath();
-          bctx.arc(x, y, DOT_R, 0, Math.PI * 2);
-          bctx.fill();
+          bctx.drawImage(baseSprite, x - DOT_SIZE / 2, y - DOT_SIZE / 2, DOT_SIZE, DOT_SIZE);
         }
       }
-      bctx.filter = 'none';
+      bctx.globalAlpha = 1;
     };
 
     const drawFrame = () => {
       fctx.clearRect(0, 0, fxW, fxH);
       fctx.drawImage(base, 0, 0, fxW, fxH);
       if (energy.size) {
-        fctx.fillStyle = 'rgba(' + accRGB + ',1)';
         for (const [i, e] of energy) {
           const gx = i % cols, gy = (i / cols) | 0;
           const px = gx * STEP + OFF, py = gy * STEP + OFF;
-          const r = DOT_R + e * 1.2;
-          // Мягкое гало + тусклое ядро — точки читаются как размытая дымка.
-          fctx.globalAlpha = e * 0.12;
-          fctx.beginPath();
-          fctx.arc(px, py, r * 2.4, 0, Math.PI * 2);
-          fctx.fill();
-          fctx.globalAlpha = e * 0.3;
-          fctx.beginPath();
-          fctx.arc(px, py, r, 0, Math.PI * 2);
-          fctx.fill();
+          const sz = DOT_SIZE + e * 14;
+          fctx.globalAlpha = Math.min(1, e * 0.75);
+          fctx.drawImage(accSprite, px - sz / 2, py - sz / 2, sz, sz);
         }
         fctx.globalAlpha = 1;
       }
