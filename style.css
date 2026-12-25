@@ -662,10 +662,10 @@ html[data-theme="light"] .planet__spin {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(240px circle at var(--mx) var(--my),
-    rgba(var(--acc-rgb), .14), transparent 70%);
+  background: radial-gradient(280px circle at var(--mx) var(--my),
+    rgba(var(--acc-rgb), .09), transparent 75%);
   opacity: 0;
-  transition: opacity .4s ease, --mx .18s ease-out, --my .18s ease-out;
+  transition: opacity .4s ease;
   pointer-events: none;
   z-index: 0;
 }

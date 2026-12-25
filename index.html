@@ -1313,7 +1313,8 @@
     // Статичный слой: все точки фона, рисуется один раз на resize/тему.
     const drawBase = () => {
       bctx.clearRect(0, 0, fxW, fxH);
-      bctx.fillStyle = 'rgba(' + particleRGB + ',0.08)';
+      bctx.fillStyle = 'rgba(' + particleRGB + ',0.05)';
+      bctx.filter = 'blur(0.6px)';
       for (let y = OFF; y < fxH; y += STEP) {
         for (let x = OFF; x < fxW; x += STEP) {
           bctx.beginPath();
@@ -1321,6 +1322,7 @@
           bctx.fill();
         }
       }
+      bctx.filter = 'none';
     };
 
     const drawFrame = () => {
@@ -1330,9 +1332,16 @@
         fctx.fillStyle = 'rgba(' + accRGB + ',1)';
         for (const [i, e] of energy) {
           const gx = i % cols, gy = (i / cols) | 0;
-          fctx.globalAlpha = e * 0.5;
+          const px = gx * STEP + OFF, py = gy * STEP + OFF;
+          const r = DOT_R + e * 1.2;
+          // Мягкое гало + тусклое ядро — точки читаются как размытая дымка.
+          fctx.globalAlpha = e * 0.12;
           fctx.beginPath();
-          fctx.arc(gx * STEP + OFF, gy * STEP + OFF, DOT_R + e * 0.9, 0, Math.PI * 2);
+          fctx.arc(px, py, r * 2.4, 0, Math.PI * 2);
+          fctx.fill();
+          fctx.globalAlpha = e * 0.3;
+          fctx.beginPath();
+          fctx.arc(px, py, r, 0, Math.PI * 2);
           fctx.fill();
         }
         fctx.globalAlpha = 1;
