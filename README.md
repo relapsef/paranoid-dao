@@ -16,6 +16,10 @@ Plain HTML/CSS/JS. No build step, no dependencies.
 - `style.css`, inline JS in `index.html`
 - `robots.txt`, `sitemap.xml`, `CNAME`, `_headers`
 
+## Visual assets
+
+- `lunar-quarter.jpg` — [NASA Scientific Visualization Studio, Moon phases](https://svs.gsfc.nasa.gov/5587/), rendered lunar imagery.
+
 ## Contacts
 
 Telegram: [@paranoiddao_mirror](https://t.me/paranoiddao_mirror) · [@relapseqq](https://t.me/relapseqq)
