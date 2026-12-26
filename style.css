@@ -709,18 +709,6 @@ html[data-theme="light"] .dao__item h3 {
 }
 .service:hover::before, .case-card:hover::before { opacity: 1; }
 .service > * { position: relative; z-index: 1; }
-.service__trigger {
-  border: 0;
-  padding: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.service__trigger:focus-visible { outline: 2px solid var(--acc); outline-offset: 5px; }
 .service__diagram {
   display: block;
   width: 110px;
@@ -734,12 +722,14 @@ html[data-theme="light"] .dao__item h3 {
   opacity: .48;
   transition: stroke .25s ease, opacity .25s ease, transform .25s ease;
 }
-.service--preview .service__diagram {
-  stroke: var(--acc);
-  opacity: 1;
-  transform: translateX(3px);
+@media (hover: hover) and (pointer: fine) {
+  .service:hover .service__diagram {
+    stroke: var(--acc);
+    opacity: 1;
+    transform: translateX(3px);
+  }
+  .service:hover .service__num { color: var(--text); }
 }
-.service--preview .service__num { color: var(--text); }
 @media (hover: none) {
   .service::before, .case-card::before { display: none; }
 }
@@ -1328,7 +1318,7 @@ html[data-theme="light"] .service:hover {
 }
 @media (prefers-reduced-motion: reduce) {
   .service__diagram { transition: none; transform: none; }
-  .service--preview .service__diagram { transform: none; }
+  .service:hover .service__diagram { transform: none; }
 }
 .contact__form-legal {
   font-size: 12px;
