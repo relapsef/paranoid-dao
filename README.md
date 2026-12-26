@@ -18,6 +18,7 @@ Plain HTML/CSS/JS. No build step, no dependencies.
 
 ## Visual assets
 
+- `globe.js` renders the dotted globe using `land-110m.geojson` from [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/), public domain.
 - `lunar-quarter.jpg` — [NASA Scientific Visualization Studio, Moon phases](https://svs.gsfc.nasa.gov/5587/), rendered lunar imagery.
 
 ## Contacts
