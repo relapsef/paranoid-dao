@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Anton&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=156">
+  <link rel="stylesheet" href="style.css?v=161">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -88,14 +88,30 @@
     <div class="container header__inner">
       <a href="#top" class="logo"><img src="paranoid-logo.png" alt="" class="logo__img">PARANOID<span>DAO</span></a>
       <nav class="nav">
-        <a href="#about" data-i18n="nav.about">О нас</a>
-        <a href="#services" data-i18n="nav.services">Услуги</a>
-        <a href="#partners" data-i18n="nav.partners">Партнёры</a>
-        <a href="#cases" data-i18n="nav.cases">Кейсы</a>
+        <details class="nav-group">
+          <summary data-i18n="nav.agency">Агентство</summary>
+          <div class="nav-group__panel">
+            <a href="#about" data-i18n="nav.about">О нас</a>
+            <a href="#faq" data-i18n="nav.faq">FAQ</a>
+          </div>
+        </details>
+        <details class="nav-group">
+          <summary data-i18n="nav.services">Услуги</summary>
+          <div class="nav-group__panel">
+            <a href="#services" data-i18n="nav.whatWeDo">Что делаем</a>
+            <a href="#process" data-i18n="nav.process">Как работаем</a>
+            <a href="#pilot" data-i18n="nav.pilot">Пилот</a>
+          </div>
+        </details>
+        <details class="nav-group">
+          <summary data-i18n="nav.cases">Кейсы</summary>
+          <div class="nav-group__panel">
+            <a href="#partners" data-i18n="nav.partners">Партнёры</a>
+            <a href="#case-studies" data-i18n="nav.cases">Кейсы</a>
+          </div>
+        </details>
         <a href="communities/" data-i18n="nav.network">Каналы</a>
-        <a href="#process" data-i18n="nav.process">Как работаем</a>
-        <a href="#faq" data-i18n="nav.faq">FAQ</a>
-        <a href="#contact" data-i18n="nav.contact">Контакты</a>
+        <a class="nav-mobile-contact" href="#contact" data-i18n="nav.contact">Контакты</a>
       </nav>
       <div class="header__actions">
         <button class="burger" id="burger" type="button" aria-label="Menu">
@@ -154,8 +170,8 @@
   </section>
 
   <section class="section" id="about">
+    <div class="section__ghost section__ghost--right" aria-hidden="true">communities</div>
     <canvas class="about__canvas" id="aboutCanvas" aria-hidden="true"></canvas>
-    <div class="section__ghost section__ghost--right">communities</div>
     <div class="container">
       <p class="section__label" data-i18n="about.label">01 / О нас</p>
       <h2 class="section__title" data-i18n-html="about.title">Небольшая<br>команда.</h2>
@@ -175,7 +191,7 @@
   </section>
 
   <section class="section section--invert" id="services">
-    <div class="section__ghost section__ghost--left">media plan</div>
+    <div class="section__ghost section__ghost--left" aria-hidden="true">media plan</div>
     <div class="planet" aria-hidden="true">
       <div class="planet__ring"></div>
       <div class="planet__orb"><div class="planet__spin"></div></div>
@@ -208,12 +224,13 @@
     </div>
   </section>
 
+  <div id="cases" class="cases-section">
   <section class="section section--partners" id="partners">
     <div class="cases__trust" id="casesTrust"></div>
   </section>
 
-  <section class="section" id="cases">
-    <div class="section__ghost section__ghost--right">selected work</div>
+  <section class="section" id="case-studies">
+    <div class="section__ghost section__ghost--right" aria-hidden="true">selected work</div>
     <div class="container">
       <p class="section__label" data-i18n="cases.label">03 / Кейсы</p>
       <h2 class="section__title" data-i18n="cases.title">Кейсы</h2>
@@ -221,9 +238,10 @@
       <p class="cases__note" data-i18n="cases.note">Кейсы обновляются по мере новых кампаний.</p>
     </div>
   </section>
+  </div>
 
   <section class="section" id="pilot">
-    <div class="section__ghost section__ghost--right">pilot</div>
+    <div class="section__ghost section__ghost--right" aria-hidden="true">pilot</div>
     <div class="container pilot">
       <p class="section__label" data-i18n="pilot.label">// пилот</p>
       <h2 class="section__title" data-i18n="pilot.title">Пилот от $100.</h2>
@@ -237,7 +255,7 @@
   </section>
 
   <section class="section section--invert" id="process">
-    <div class="section__ghost section__ghost--left">pipeline</div>
+    <div class="section__ghost section__ghost--left" aria-hidden="true">pipeline</div>
     <div class="container">
       <p class="section__label" data-i18n="process.label">04 / Как работаем</p>
       <h2 class="section__title" data-i18n-html="process.title">Четыре шага<br>до запуска.</h2>
@@ -263,7 +281,7 @@
   </section>
 
   <section class="section section--tall" id="faq">
-    <div class="section__ghost section__ghost--right">faq</div>
+    <div class="section__ghost section__ghost--right" aria-hidden="true">faq</div>
     <div class="container">
       <p class="section__label" data-i18n="faq.label">05 / FAQ</p>
       <h2 class="section__title" data-i18n-html="faq.title">Частые<br>вопросы.</h2>
@@ -289,7 +307,7 @@
   </section>
 
   <section class="section section--last" id="contact">
-    <div class="section__ghost section__ghost--right">paranoid</div>
+    <div class="section__ghost section__ghost--right" aria-hidden="true">paranoid</div>
     <div class="container contact">
       <p class="section__label" data-i18n="contact.label">06 / Контакты</p>
       <h2 class="section__title" data-i18n-html="contact.title">Есть задача?<br>Пишите.</h2>
@@ -333,6 +351,9 @@
 
   const EN = {
     "nav.about": "About",
+    "nav.agency": "Agency",
+    "nav.pilot": "Pilot",
+    "nav.whatWeDo": "What we do",
     "nav.services": "Services",
     "nav.cases": "Cases",
     "nav.partners": "Partners",
@@ -471,6 +492,9 @@
 
   const UK = {
     "nav.about": "Про нас",
+    "nav.agency": "Агенція",
+    "nav.pilot": "Пілот",
+    "nav.whatWeDo": "Що робимо",
     "nav.services": "Послуги",
     "nav.cases": "Кейси",
     "nav.partners": "Партнери",
@@ -871,38 +895,24 @@
     planetSpin.style.transform = 'rotate(' + (progress * 360) + 'deg)';
   };
 
-  // Подсветка активного пункта меню — секция ближе к центру экрана
-  const navLinks = document.querySelectorAll('.nav a[href^="#"]');
-  const navSections = [...navLinks]
-    .map(a => document.querySelector(a.getAttribute('href')))
-    .filter(Boolean);
-
-  // Метрики секций для подсветки меню — кэшируем, padding/offset не меняются при скролле.
-  let navMetrics = [];
-  const buildNavMetrics = () => {
-    navMetrics = navSections.map(s => {
-      const cs = getComputedStyle(s);
-      const padTop = parseFloat(cs.paddingTop) || 0;
-      const contentCenter = s.offsetTop + (padTop + s.offsetHeight) / 2;
-      return { el: s, center: contentCenter };
-    });
-  };
-
+  // Подсвечиваем только выбранный подраздел.
+  const navLinks = [...document.querySelectorAll('.nav-group__panel a[href^="#"]')];
+  const navSections = navLinks.map(a => document.getElementById(a.hash.slice(1))).filter(Boolean);
   const updateNavActive = () => {
-    const centerY = window.scrollY + window.innerHeight / 2;
-    let closest = navSections[0];
-    let minDist = Infinity;
-    for (const m of navMetrics) {
-      const dist = Math.abs(m.center - centerY);
-      if (dist < minDist) { minDist = dist; closest = m.el; }
+    const marker = window.innerHeight * 0.35;
+    let current = null;
+    for (const section of navSections) {
+      const rect = section.getBoundingClientRect();
+      if (rect.top <= marker && rect.bottom > marker) current = section;
     }
-    if (!closest) return;
     navLinks.forEach(a => {
-      a.style.opacity = a.getAttribute('href') === '#' + closest.id ? '1' : 0.5;
+      if (current && a.hash === '#' + current.id) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('.nav-group').forEach(group => {
+      group.classList.toggle('nav-group--active', !!group.querySelector('[aria-current="location"]'));
     });
   };
-  buildNavMetrics();
-  window.addEventListener('load', buildNavMetrics);
 
   // Скролл-обработчик для 3D, планеты и навигации
   let scrollQueued = false;
@@ -918,7 +928,7 @@
   };
 
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', () => { updatePlanet(); buildNavMetrics(); updateNavActive(); });
+  window.addEventListener('resize', () => { updatePlanet(); updateNavActive(); });
 
   // 3D-переход секций: при появлении в вьюпорте «встают» из перспективы.
   const contentSections = document.querySelectorAll('.section');
@@ -1068,6 +1078,42 @@
   // Бургер-меню на мобильных.
   const burger = document.getElementById('burger');
   const mainNav = document.querySelector('.nav');
+  const navGroups = [...document.querySelectorAll('.nav-group')];
+  const desktopHover = window.matchMedia('(min-width: 901px) and (hover: hover)');
+  const closeNavGroups = except => navGroups.forEach(group => {
+    if (group !== except) group.open = false;
+  });
+  navGroups.forEach(group => {
+    let openTimer, closeTimer;
+    group.addEventListener('pointerenter', () => {
+      if (!desktopHover.matches) return;
+      clearTimeout(closeTimer);
+      openTimer = setTimeout(() => { closeNavGroups(group); group.open = true; }, 150);
+    });
+    group.addEventListener('pointerleave', () => {
+      clearTimeout(openTimer);
+      if (desktopHover.matches) closeTimer = setTimeout(() => {
+        if (!group.contains(document.activeElement)) group.open = false;
+      }, 180);
+    });
+    group.querySelector('summary').addEventListener('click', () => {
+      clearTimeout(openTimer);
+      clearTimeout(closeTimer);
+      closeNavGroups(group);
+    });
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.nav-group')) closeNavGroups();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      const openGroup = navGroups.find(group => group.open);
+      if (openGroup) {
+        openGroup.open = false;
+        openGroup.querySelector('summary').focus();
+      }
+    }
+  });
   if (burger && mainNav) {
     burger.addEventListener('click', () => {
       mainNav.classList.toggle('nav--open');
@@ -1075,6 +1121,7 @@
     });
     mainNav.querySelectorAll('a').forEach(a => {
       a.addEventListener('click', () => {
+        closeNavGroups();
         mainNav.classList.remove('nav--open');
         burger.classList.remove('is-open');
       });
