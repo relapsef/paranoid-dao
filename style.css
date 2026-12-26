@@ -910,7 +910,7 @@ html[data-theme="light"] .case-card__row span:last-child { color: #1a1a1a; }
   display: flex;
   flex-direction: column;
   gap: 28px;
-  width: min(900px, calc(100% - 32px));
+  width: min(868px, calc(100% - 32px));
   margin: 0 auto;
   padding: 0;
   mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
