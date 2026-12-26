@@ -1514,6 +1514,32 @@ html[data-theme="light"] .service:hover {
   .reveal { opacity: 1; transform: none; transition: none; }
 }
 
+/* Touch scrolling stays native. Avoid scroll-linked 3D and blurred fixed layers. */
+@media (max-width: 900px), (pointer: coarse) {
+  html { scroll-behavior: auto; }
+  body { zoom: 1; }
+  .header, .nav {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .header { background: var(--bg); }
+  .section { transform: none !important; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference),
+       (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .mobile-enter { animation: mobileTitleEnter .45s cubic-bezier(.22,.61,.36,1) both; }
+  .hero__title { animation: mobileTitleEnter .5s cubic-bezier(.22,.61,.36,1) both; }
+  @keyframes mobileTitleEnter {
+    from { opacity: .78; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  .cases__trust.is-in .cases__logos { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__scroll-badge, .marquee__track { animation: none; }
+}
+
 /* ---------- Communities: channel cards ---------- */
 .channels__grid {
   display: grid;

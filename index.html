@@ -23,8 +23,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Anton&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=170">
-  <script src="globe.js?v=2" defer></script>
+  <link rel="stylesheet" href="style.css?v=172">
+  <script src="globe.js?v=3" defer></script>
   <script src="services.js?v=1" defer></script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
@@ -911,13 +911,23 @@
   // Подсвечиваем только выбранный подраздел.
   const navLinks = [...document.querySelectorAll('.nav-group__panel a[href^="#"]')];
   const navSections = navLinks.map(a => document.getElementById(a.hash.slice(1))).filter(Boolean);
-  const updateNavActive = () => {
-    const marker = window.innerHeight * 0.35;
-    let current = null;
-    for (const section of navSections) {
+  const compactMotion = window.matchMedia('(max-width: 900px), (pointer: coarse)');
+  let navPositions = [], activeNavSection = null;
+  const measureNav = () => {
+    const scrollY = window.scrollY;
+    navPositions = navSections.map(section => {
       const rect = section.getBoundingClientRect();
-      if (rect.top <= marker && rect.bottom > marker) current = section;
+      return { section, top: rect.top + scrollY, bottom: rect.bottom + scrollY };
+    });
+  };
+  const updateNavActive = () => {
+    const marker = window.scrollY + window.innerHeight * 0.35;
+    let current = null;
+    for (const position of navPositions) {
+      if (position.top <= marker && position.bottom > marker) current = position.section;
     }
+    if (current === activeNavSection) return;
+    activeNavSection = current;
     navLinks.forEach(a => {
       if (current && a.hash === '#' + current.id) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');
@@ -934,13 +944,15 @@
     scrollQueued = true;
     requestAnimationFrame(() => {
       scrollQueued = false;
-      updateSections3D();
+      if (!compactMotion.matches) updateSections3D();
       updateNavActive();
     });
   };
 
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', updateNavActive);
+  window.addEventListener('resize', () => { measureNav(); updateNavActive(); });
+  window.addEventListener('load', () => { measureNav(); updateNavActive(); });
+  if (document.fonts) document.fonts.ready.then(measureNav);
 
   // 3D-переход секций: при появлении в вьюпорте «встают» из перспективы.
   const contentSections = document.querySelectorAll('.section');
@@ -964,20 +976,55 @@
     }
   };
 
+  measureNav();
   onScroll();
+
+  // Stop canvas frame callbacks outside the viewport. On small/touch screens
+  // cap decorative drawing to 30 fps on small/touch screens.
+  const runCanvasMotion = (element, draw) => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false, frame = 0, lastDraw = 0;
+    const stop = () => { cancelAnimationFrame(frame); frame = 0; lastDraw = 0; };
+    const tick = time => {
+      frame = 0;
+      if (!visible || document.hidden) return;
+      const interval = compactMotion.matches ? 1000 / 30 : 0;
+      if (!lastDraw || !interval || time - lastDraw >= interval - 0.5) {
+        draw();
+        lastDraw = interval && lastDraw ? time - ((time - lastDraw) % interval) : time;
+      }
+      if (!reduced.matches) frame = requestAnimationFrame(tick);
+    };
+    const resume = () => {
+      stop();
+      if (visible && !document.hidden) frame = requestAnimationFrame(tick);
+    };
+    new IntersectionObserver(entries => {
+      visible = entries[0].isIntersecting;
+      resume();
+    }).observe(element);
+    document.addEventListener('visibilitychange', resume);
+    compactMotion.addEventListener('change', resume);
+    reduced.addEventListener('change', resume);
+    new MutationObserver(resume).observe(document.documentElement, {
+      attributes: true, attributeFilter: ['data-theme']
+    });
+    return resume;
+  };
   // Карта сообществ в «О нас»: тихие частицы на фоне текста.
   const aboutCanvas = document.getElementById('aboutCanvas');
   if (aboutCanvas) {
     const actx = aboutCanvas.getContext('2d');
     const aboutSection = aboutCanvas.parentElement;
-    const AC_COUNT = 30;
+    const AC_COUNT = compactMotion.matches ? 20 : 30;
     const AC_LINK = 110;
     const AC_SPEED = 0.18;
-    let apts = [];
+    let apts = [], aw = 0, ah = 0;
 
     const aresize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, compactMotion.matches ? 1.25 : 1.5);
       const w = aboutSection.clientWidth, h = aboutSection.clientHeight;
+      aw = w; ah = h;
       aboutCanvas.width = w * dpr;
       aboutCanvas.height = h * dpr;
       aboutCanvas.style.width = w + 'px';
@@ -993,7 +1040,7 @@
     };
 
     const adraw = () => {
-      const w = aboutSection.clientWidth, h = aboutSection.clientHeight;
+      const w = aw, h = ah;
       actx.clearRect(0, 0, w, h);
 
       for (const p of apts) {
@@ -1028,24 +1075,15 @@
       }
     };
 
-    // Не рисуем кадры, когда секция «О нас» за пределами экрана.
-    let aboutVisible = true;
-    new IntersectionObserver(entries => {
-      aboutVisible = entries[0].isIntersecting;
-    }, { threshold: 0 }).observe(aboutSection);
-
-    const aloop = () => {
-      if (aboutVisible) adraw();
-      requestAnimationFrame(aloop);
-    };
-
     aresize();
-    window.addEventListener('resize', aresize);
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      adraw();
-    } else {
-      aloop();
-    }
+    const resumeAbout = runCanvasMotion(aboutSection, adraw);
+    let aboutWidth = window.innerWidth;
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === aboutWidth) return;
+      aboutWidth = window.innerWidth;
+      aresize();
+      resumeAbout();
+    });
   }
 
   onScroll();
@@ -1056,11 +1094,11 @@
       const target = document.querySelector(a.getAttribute('href'));
       if (!target) return;
       e.preventDefault();
-      const headerH = 80; // высота шапки
+      const headerH = document.querySelector('.header')?.offsetHeight || 80;
       const top = target.getBoundingClientRect().top + window.scrollY - headerH;
       window.scrollTo({
         top: Math.max(0, top),
-        behavior: 'smooth'
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
       });
       history.replaceState(null, '', location.pathname);
     });
@@ -1169,7 +1207,7 @@
   }
 
   // Счётчики: плавный рост от 0 при появлении в вьюпорте, один раз.
-  if (!reduceMotion && 'IntersectionObserver' in window) {
+  if (!reduceMotion && !compactMotion.matches && 'IntersectionObserver' in window) {
     const countEls = document.querySelectorAll('.cases__sum-num, .cases__grid .bento__num');
     const parseCount = raw => {
       const m = raw.match(/^([^\d]*?)([\d][\d\s]*(?:[.,]\d+)?)([^\d]*)$/);
@@ -1219,14 +1257,15 @@
   if (canvas) {
     const ctx = canvas.getContext('2d');
     const hero = canvas.parentElement;
-    const COUNT = 55;
+    const COUNT = compactMotion.matches ? 32 : 55;
     const LINK = 120;
     const SPEED = 0.4;
-    let pts = [];
+    let pts = [], heroW = 0, heroH = 0;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, compactMotion.matches ? 1.25 : 1.5);
       const w = hero.clientWidth, h = hero.clientHeight;
+      heroW = w; heroH = h;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       canvas.style.width = w + 'px';
@@ -1242,7 +1281,7 @@
     };
 
     const draw = () => {
-      const w = hero.clientWidth, h = hero.clientHeight;
+      const w = heroW, h = heroH;
       ctx.clearRect(0, 0, w, h);
 
       for (const p of pts) {
@@ -1277,24 +1316,15 @@
       }
     };
 
-    // Не рисуем кадры, когда hero за пределами экрана.
-    let heroVisible = true;
-    new IntersectionObserver(entries => {
-      heroVisible = entries[0].isIntersecting;
-    }, { threshold: 0 }).observe(hero);
-
-    const loop = () => {
-      if (heroVisible) draw();
-      requestAnimationFrame(loop);
-    };
-
     resize();
-    window.addEventListener('resize', resize);
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      draw();
-    } else {
-      loop();
-    }
+    const resumeHero = runCanvasMotion(hero, draw);
+    let heroWidth = window.innerWidth;
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === heroWidth) return;
+      heroWidth = window.innerWidth;
+      resize();
+      resumeHero();
+    });
   }
 
   // Терминал в hero: сценарии команд с печатью и выводом.
@@ -1451,7 +1481,7 @@
   // Глобальный фон: поле частиц на весь сайт, реагирует на курсор.
   // Отключается на тач-устройствах и при prefers-reduced-motion.
   const fxCanvas = document.getElementById('fxCanvas');
-  if (fxCanvas && !window.matchMedia('(pointer: coarse)').matches
+  if (fxCanvas && !compactMotion.matches
       && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const fctx = fxCanvas.getContext('2d');
     const FX_COUNT = 70;
@@ -1599,6 +1629,20 @@
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
+  if (window.matchMedia('(max-width: 900px), (pointer: coarse)').matches) {
+    if (!('IntersectionObserver' in window)) return;
+    const mobileObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('mobile-enter');
+        mobileObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.2 });
+    document.querySelectorAll('.section__title').forEach(title => {
+      if (title.getBoundingClientRect().top >= window.innerHeight) mobileObserver.observe(title);
+    });
+    return;
+  }
 
   var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
     entries.forEach(function (en) {

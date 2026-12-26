@@ -10,6 +10,7 @@
   let points = [], visible = false, frame = 0, last = 0, angle = -0.3, scrollAngle = 0;
   let pointerX = 0, pointerY = 0, hoverX = 0, hoverY = 0, hover = 0, targetHover = 0;
   let size = 414;
+  let loading = false;
 
   const insideRing = (lon, lat, ring) => {
     let inside = false;
@@ -74,7 +75,7 @@
   };
   const onScroll = () => {
     targetHover = 0;
-    if (!visible || !motion.matches) return;
+    if (!visible || motion.matches) return;
     const rect = section.getBoundingClientRect();
     scrollAngle = Math.max(0, Math.min(1, (window.innerHeight - rect.top) / (window.innerHeight + rect.height))) * 0.35;
   };
@@ -82,7 +83,7 @@
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(entries => {
     visible = entries[0].isIntersecting;
-    if (visible) start();
+    if (visible) { loadLand(); start(); }
     else {
       cancelAnimationFrame(frame);
       frame = 0;
@@ -113,7 +114,10 @@
   document.documentElement.addEventListener('pointerleave', clearHover);
   window.addEventListener('blur', clearHover);
 
-  fetch('land-110m.geojson').then(response => {
+  function loadLand() {
+    if (loading) return;
+    loading = true;
+    fetch('land-110m.geojson').then(response => {
     if (!response.ok) throw new Error('Land data unavailable');
     return response.json();
   }).then(data => {
@@ -149,5 +153,6 @@
     }
     resize();
     start();
-  }).catch(() => { /* Decoration is optional when data cannot load. */ });
+    }).catch(() => { loading = false; /* Retry when the globe becomes visible again. */ });
+  }
 })();
