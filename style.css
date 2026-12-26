@@ -910,8 +910,9 @@ html[data-theme="light"] .case-card__row span:last-child { color: #1a1a1a; }
   display: flex;
   flex-direction: column;
   gap: 28px;
-  margin: 0 -40px;
-  padding: 0 40px;
+  width: min(900px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 0;
   mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
   -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
   overflow: hidden;
@@ -992,7 +993,7 @@ html[data-theme="light"] .cases__logo-img {
   .cases__trust { padding: 40px 0 32px; }
   .cases__trust-title { font-size: 28px; max-width: 100%; padding: 0 20px; }
   .cases__trust-sub { font-size: 16px; max-width: 100%; padding: 0 20px; margin-bottom: 40px; }
-  .cases__logos { gap: 24px; margin: 0 -20px; padding: 0 20px; }
+  .cases__logos { gap: 24px; margin: 0 auto; padding: 0; }
   .cases__logos-group { gap: 32px; padding-right: 32px; }
   .cases__logo-item { height: 32px; min-width: 128px; gap: 8px; }
   .cases__logo-img { width: 28px; height: 28px; flex-basis: 28px; }
