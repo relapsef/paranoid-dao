@@ -91,6 +91,7 @@
         <a href="#about" data-i18n="nav.about">О нас</a>
         <a href="#services" data-i18n="nav.services">Услуги</a>
         <a href="#cases" data-i18n="nav.cases">Кейсы</a>
+        <a href="#partners" data-i18n="nav.partners">Партнёры</a>
         <a href="communities/" data-i18n="nav.network">Каналы</a>
         <a href="#process" data-i18n="nav.process">Как работаем</a>
         <a href="#faq" data-i18n="nav.faq">FAQ</a>
@@ -217,6 +218,10 @@
     </div>
   </section>
 
+  <section class="section section--partners" id="partners">
+    <div class="cases__trust" id="casesTrust"></div>
+  </section>
+
   <section class="section" id="pilot">
     <div class="section__ghost section__ghost--right">pilot</div>
     <div class="container pilot">
@@ -330,6 +335,7 @@
     "nav.about": "About",
     "nav.services": "Services",
     "nav.cases": "Cases",
+    "nav.partners": "Partners",
     "nav.network": "Channels",
     "nav.process": "How we work",
     "nav.contact": "Contact",
@@ -408,6 +414,7 @@
     "case3.usersLabel": "leads",
     "cases.sumUsers": "users and leads brought to projects",
     "cases.sumBudget": "total budget across 4 campaigns",
+    "cases.trustLabel": "Partners",
     "cases.trustTitle": "Those who trust us with their time and money",
     "cases.trustSub": "They trust us with budgets and key business goals. We deliver.",
     "cases.cta": "Your project? Pilot from $100",
@@ -466,6 +473,7 @@
     "nav.about": "Про нас",
     "nav.services": "Послуги",
     "nav.cases": "Кейси",
+    "nav.partners": "Партнери",
     "nav.network": "Канали",
     "nav.process": "Як працюємо",
     "nav.contact": "Контакти",
@@ -544,6 +552,7 @@
     "case3.usersLabel": "заявок",
     "cases.sumUsers": "користувачів і заявок залучено в проєкти",
     "cases.sumBudget": "загальний бюджет по 4 кампаніях",
+    "cases.trustLabel": "Партнери",
     "cases.trustTitle": "Ті, хто довіряють нам свій час і гроші",
     "cases.trustSub": "Довіряють нам бюджети та ключові бізнес-цілі. Виправдовуємо.",
     "cases.cta": "Ваш проєкт? Пілот від $100",
@@ -701,31 +710,48 @@
       row.appendChild(card);
     });
     grid.appendChild(row);
-    // Блок доверия: заявление + логотипы партнёров.
+    // Блок партнёров: заголовок + два ряда логотипов с прокруткой.
     const trust = mk('div', 'cases__trust');
-    trust.appendChild(mk('p', 'cases__trust-title',
+    trust.appendChild(mk('p', 'cases__trust-label', 'Партнёры', 'cases.trustLabel'));
+    trust.appendChild(mk('h2', 'cases__trust-title',
       'Те, кто доверяют нам время и деньги', 'cases.trustTitle'));
     trust.appendChild(mk('p', 'cases__trust-sub',
       'Доверяют нам бюджеты и ключевые бизнес-цели. Оправдываем.', 'cases.trustSub'));
     const logos = mk('div', 'cases__logos');
-    TRUST_LOGOS.forEach(l => {
-      const item = mk('a', 'cases__logo-item');
-      item.href = l.url;
-      item.target = '_blank';
-      item.rel = 'noopener noreferrer';
-      if (l.icon) {
-        const img = document.createElement('img');
-        img.src = l.icon; img.alt = l.name;
-        img.className = 'cases__logo-img';
-        item.appendChild(img);
-      } else {
-        const txt = mk('span', 'cases__logo-text', l.name);
-        item.appendChild(txt);
-      }
-      logos.appendChild(item);
-    });
+    const buildRow = (reverse = false) => {
+      const row = mk('div', 'cases__logos-row' + (reverse ? ' cases__logos-row--rev' : ''));
+      const items = reverse ? [...TRUST_LOGOS].reverse() : TRUST_LOGOS;
+      const buildGroup = () => {
+        const group = mk('div', 'cases__logos-group');
+        items.forEach(l => {
+          const item = mk('a', 'cases__logo-item');
+          item.href = l.url;
+          item.target = '_blank';
+          item.rel = 'noopener noreferrer';
+          item.setAttribute('aria-label', l.name);
+          if (l.icon) {
+            const img = document.createElement('img');
+            img.src = l.icon; img.alt = '';
+            img.className = 'cases__logo-img';
+            item.appendChild(img);
+          }
+          item.appendChild(mk('span', 'cases__logo-text', l.name));
+          group.appendChild(item);
+        });
+        return group;
+      };
+      row.appendChild(buildGroup());
+      const clone = buildGroup();
+      clone.setAttribute('aria-hidden', 'true');
+      clone.querySelectorAll('a').forEach(a => { a.tabIndex = -1; });
+      row.appendChild(clone);
+      return row;
+    };
+    logos.appendChild(buildRow(false));
+    logos.appendChild(buildRow(true));
     trust.appendChild(logos);
-    grid.appendChild(trust);
+    const trustContainer = document.getElementById('casesTrust');
+    if (trustContainer) trustContainer.appendChild(trust);
   })();
 
   // Сохраняем оригинальные (русские) тексты при загрузке.
@@ -1535,7 +1561,7 @@
   }
 
   // Блоки, появляющиеся при скролле. Карточки кейсов имеют свой reveal на мобильных.
-  var sel = '.section__label, .section__title, .about__grid > p, .service, .dao__item, .cases__bento, .cases__note, .pilot__text, .pilot .btn, .contact__text, .contact__links, .contact__foot, .faq__item';
+  var sel = '.section__label, .section__title, .about__grid > p, .service, .dao__item, .cases__bento, .cases__trust, .cases__note, .pilot__text, .pilot .btn, .contact__text, .contact__links, .contact__foot, .faq__item';
   var els = Array.prototype.slice.call(document.querySelectorAll(sel));
   var parents = [];
   var counts = [];

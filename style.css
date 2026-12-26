@@ -866,62 +866,139 @@ html[data-theme="light"] .case-card__row span:last-child { color: #1a1a1a; }
   .term__bar { font-size: 11px; }
 }
 
-/* Блок доверия: заявление + логотипы партнёров */
-.cases__trust { margin-top: 8px; }
-.cases__trust-title {
-  font-family: Anton, sans-serif;
-  font-size: clamp(30px, 4.6vw, 54px);
-  line-height: 1.04;
-  letter-spacing: 0.01em;
+/* Блок партнёров: заголовок + два ряда логотипов с прокруткой */
+.cases__trust {
+  position: relative;
+  margin-top: 8px;
+  padding: 58px 0 48px;
+  background: var(--bg);
+  text-align: center;
+  overflow: hidden;
+}
+.cases__trust-label {
+  font-family: Inter, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+.cases__trust-title {
+  font-family: Inter, sans-serif;
+  font-size: clamp(32px, 4.2vw, 50px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
   color: var(--text);
   text-align: center;
-  margin: 8px 0 12px;
+  max-width: 820px;
+  margin: 0 auto 12px;
 }
 .cases__trust-sub {
-  font-family: "Courier New", monospace;
-  font-size: 14px;
+  font-family: Inter, sans-serif;
+  font-size: clamp(16px, 2.4vw, 22px);
+  font-weight: 400;
+  line-height: 1.4;
   color: var(--text-dim);
   text-align: center;
-  margin: 0 0 24px;
+  max-width: 680px;
+  margin: 0 auto 56px;
 }
 .cases__logos {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 24px 32px;
-  max-width: 1000px;
-  margin: 0 auto;
+  flex-direction: column;
+  gap: 28px;
+  margin: 0 -40px;
+  padding: 0 40px;
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+.cases__logos-row {
+  display: flex;
+  width: max-content;
+  transform: translate3d(0, 0, 0);
+}
+.cases__logos-group {
+  display: flex;
+  align-items: center;
+  gap: 64px;
+  padding-right: 64px;
+}
+@keyframes logoScrollLeft {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes logoScrollRight {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cases__logos-row {
+    animation: logoScrollLeft 60s linear infinite;
+  }
+  .cases__logos-row--rev {
+    animation: logoScrollRight 60s linear infinite;
+  }
+}
+.cases__logos:hover .cases__logos-row {
+  animation-play-state: paused;
 }
 .cases__logo-item {
   display: flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  height: 48px;
-  min-width: 100px;
-  padding: 8px 16px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--panel);
-  color: var(--text-dim);
+  height: 42px;
+  min-width: 150px;
+  opacity: 0.66;
+  gap: 12px;
+  color: var(--text);
   text-decoration: none;
-  transition: border-color 0.2s ease, color 0.2s ease;
+  transition: opacity 0.2s ease;
 }
 .cases__logo-item:hover {
-  border-color: var(--text-dim);
-  color: var(--text);
+  opacity: 1;
 }
 .cases__logo-img {
-  max-height: 100%;
-  max-width: 120px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
   object-fit: contain;
+  border-radius: 6px;
+  filter: grayscale(100%) brightness(1.45);
+}
+html[data-theme="light"] .cases__logo-img {
+  filter: grayscale(100%) brightness(0.72);
 }
 .cases__logo-text {
-  font-family: Anton, sans-serif;
-  font-size: 16px;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-family: Inter, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .cases__trust { padding: 40px 0 32px; }
+  .cases__trust-title { font-size: 28px; max-width: 100%; padding: 0 20px; }
+  .cases__trust-sub { font-size: 16px; max-width: 100%; padding: 0 20px; margin-bottom: 40px; }
+  .cases__logos { gap: 24px; margin: 0 -20px; padding: 0 20px; }
+  .cases__logos-group { gap: 32px; padding-right: 32px; }
+  .cases__logo-item { height: 32px; min-width: 128px; gap: 8px; }
+  .cases__logo-img { width: 28px; height: 28px; flex-basis: 28px; }
+  .cases__logo-text { font-size: 15px; }
+}
+
+.section--partners {
+  padding: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+html[data-theme="light"] .section--partners {
+  background: #f5f5f5;
+  border-bottom-color: rgba(0,0,0,.12);
 }
 
 .cases__note {
