@@ -380,6 +380,8 @@
 
   function setLang(lang) {
     document.documentElement.lang = lang;
+    const home = { ru: '/', en: '/en/', uk: '/uk/' }[lang] || '/';
+    document.querySelectorAll('a.logo, a[data-i18n="nav.home"]').forEach(a => { a.href = home; });
     try { localStorage.setItem('lang', lang); } catch (e) {}
     if (langToggle) langToggle.textContent = { ru: 'RU', en: 'EN', uk: 'UA' }[lang] || lang.toUpperCase();
     if (langMenu) langMenu.querySelectorAll('[data-lang-opt]').forEach(b => {

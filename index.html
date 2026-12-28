@@ -3,28 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Paranoid DAO — Crypto Marketing & Ads Agency</title>
-  <meta name="description" content="Paranoid DAO — marketing agency for crypto and AI projects: seeding and ads in 300+ Telegram, X and YouTube channels. Media plans, creatives, traffic and analytics.">
+  <title>Paranoid DAO — маркетинговое агентство для крипто-проектов</title>
+  <meta name="description" content="Продвижение крипто- и AI-проектов в Telegram, X и YouTube. Подбор каналов, медиапланы, креативы и отчёты.">
   <link rel="canonical" href="https://paranoidao.xyz/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Paranoid DAO">
   <meta property="og:locale" content="ru_RU">
-  <meta property="og:title" content="Paranoid DAO — Crypto Marketing & Ads Agency">
-  <meta property="og:description" content="Seeding and ads in 300+ crypto and AI channels on Telegram, X and YouTube. Media plans, creatives, traffic and analytics.">
+  <meta property="og:title" content="Paranoid DAO — маркетинговое агентство для крипто-проектов">
+  <meta property="og:description" content="Продвижение крипто- и AI-проектов в Telegram, X и YouTube. Подбор каналов, медиапланы, креативы и отчёты.">
   <meta property="og:url" content="https://paranoidao.xyz/">
   <meta property="og:image" content="https://paranoidao.xyz/og-image-v2.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Paranoid DAO: marketing for crypto projects. 300+ communities on Telegram, X and YouTube.">
+  <meta property="og:image:alt" content="Продвижение крипто- и AI-проектов в Telegram, X и YouTube. Подбор каналов, медиапланы, креативы и отчёты.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image:alt" content="Paranoid DAO: маркетинг для крипто-проектов">
-  <meta name="twitter:title" content="Paranoid DAO — Crypto Marketing & Ads Agency">
-  <meta name="twitter:description" content="Marketing agency with access to 300+ crypto and AI communities.">
+  <meta name="twitter:image:alt" content="Продвижение крипто- и AI-проектов в Telegram, X и YouTube. Подбор каналов, медиапланы, креативы и отчёты.">
+  <meta name="twitter:title" content="Paranoid DAO — маркетинговое агентство для крипто-проектов">
+  <meta name="twitter:description" content="Продвижение крипто- и AI-проектов в Telegram, X и YouTube. Подбор каналов, медиапланы, креативы и отчёты.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Anton&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=173">
-  <script src="globe.js?v=3" defer></script>
+  <script src="globe.js?v=4" defer></script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -35,7 +35,7 @@
     "name": "Paranoid DAO",
     "url": "https://paranoidao.xyz/",
     "logo": "https://paranoidao.xyz/paranoiddao-avatar.png",
-    "description": "Marketing agency with access to 300+ crypto and AI communities on Telegram, X and YouTube.",
+    "description": "Маркетинговое агентство для крипто- и AI-проектов. Продвижение в Telegram, X и YouTube.",
     "sameAs": [
       "https://t.me/paranoiddao_mirror",
       "https://t.me/relapseqq",
@@ -80,6 +80,10 @@
     ]
   }
   </script>
+  <link rel="alternate" hreflang="ru" href="https://paranoidao.xyz/">
+  <link rel="alternate" hreflang="en" href="https://paranoidao.xyz/en/">
+  <link rel="alternate" hreflang="uk" href="https://paranoidao.xyz/uk/">
+  <link rel="alternate" hreflang="x-default" href="https://paranoidao.xyz/">
 </head>
 <body>
 
@@ -857,7 +861,9 @@
     });
     langMenu.querySelectorAll('[data-lang-opt]').forEach(btn => {
       btn.addEventListener('click', () => {
-        setLang(btn.dataset.langOpt);
+        const paths = { ru: '/', en: '/en/', uk: '/uk/' };
+        const path = paths[btn.dataset.langOpt];
+        if (path && path !== location.pathname) location.href = path + location.hash;
         langMenu.classList.remove('open');
       });
     });
@@ -866,7 +872,7 @@
     });
   }
 
-  setLang(savedLang);
+  setLang(document.documentElement.lang);
 
   // Форма заявки → Web3Forms на почту.
   const leadForm = document.getElementById('leadForm');

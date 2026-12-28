@@ -117,7 +117,7 @@
   function loadLand() {
     if (loading) return;
     loading = true;
-    fetch('land-110m.geojson').then(response => {
+    fetch('/land-110m.geojson').then(response => {
     if (!response.ok) throw new Error('Land data unavailable');
     return response.json();
   }).then(data => {
