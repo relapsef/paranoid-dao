@@ -1544,6 +1544,8 @@
     const fxDraw = () => {
       const w = fxW, h = fxH;
       fctx.clearRect(0, 0, w, h);
+      // При включённом снеге частицы уходят на задний план.
+      const dim = document.documentElement.classList.contains('snow-on') ? 0.4 : 1;
 
       for (const p of fxPts) {
         p.x += p.vx;
@@ -1560,7 +1562,7 @@
           const a = fxPts[i], b = fxPts[j];
           const d = Math.hypot(a.x - b.x, a.y - b.y);
           if (d < FX_LINK) {
-            const base = (1 - d / FX_LINK) * 0.2;
+            const base = (1 - d / FX_LINK) * 0.2 * dim;
             fctx.strokeStyle = 'rgba(' + particleRGB + ',' + base.toFixed(3) + ')';
             fctx.beginPath();
             fctx.moveTo(a.x, a.y);
@@ -1571,7 +1573,7 @@
       }
 
       for (const p of fxPts) {
-        fctx.fillStyle = 'rgba(' + particleRGB + ',0.4)';
+        fctx.fillStyle = 'rgba(' + particleRGB + ',' + (0.4 * dim).toFixed(3) + ')';
         fctx.beginPath();
         fctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         fctx.fill();
@@ -1700,6 +1702,7 @@
 
   var setSnow = function (on) {
     enabled = on && !reduce;
+    document.documentElement.classList.toggle('snow-on', enabled);
     btn.classList.toggle('is-on', enabled);
     btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
     try { localStorage.setItem('snow', enabled ? '1' : '0'); } catch (e) {}
