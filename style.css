@@ -168,6 +168,19 @@ body {
   background: var(--text);
   color: var(--bg);
 }
+/* Снег на Новый год: канвас поверх всего, клики не перехватывает */
+#snowCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+}
+.snow-toggle.is-on {
+  border-color: var(--acc);
+  color: var(--acc);
+}
+.snow-toggle svg { width: 16px; height: 16px; }
+
 .theme-toggle svg { width: 16px; height: 16px; }
 .theme-icon--sun { display: none; }
 html[data-theme="light"] .theme-icon--moon { display: none; }
