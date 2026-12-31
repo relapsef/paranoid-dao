@@ -1644,11 +1644,42 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var flakes = [], raf = 0, enabled = false;
   var snowRGB = '255,255,255';
+  var SPR = 36;
+  var sprite = document.createElement('canvas');
+  sprite.width = sprite.height = SPR;
+
+  // Спрайт снежинки: 6 лучей с веточками, перерисовывается при смене темы.
+  var buildSprite = function () {
+    var sctx = sprite.getContext('2d');
+    sctx.clearRect(0, 0, SPR, SPR);
+    sctx.strokeStyle = 'rgba(' + snowRGB + ',1)';
+    sctx.lineWidth = 1.1;
+    sctx.lineCap = 'round';
+    var c = SPR / 2, R = SPR * 0.42;
+    for (var i = 0; i < 6; i++) {
+      var ang = i * Math.PI / 3;
+      var dx = Math.cos(ang), dy = Math.sin(ang);
+      var bx = -dy, by = dx;
+      sctx.beginPath();
+      sctx.moveTo(c - dx * 1.5, c - dy * 1.5);
+      sctx.lineTo(c + dx * R, c + dy * R);
+      for (var b = 1; b <= 2; b++) {
+        var t = R * (0.42 + b * 0.2);
+        var bl = R * 0.16;
+        sctx.moveTo(c + dx * t, c + dy * t);
+        sctx.lineTo(c + dx * t + bx * bl, c + dy * t + by * bl);
+        sctx.moveTo(c + dx * t, c + dy * t);
+        sctx.lineTo(c + dx * t - bx * bl, c + dy * t - by * bl);
+      }
+      sctx.stroke();
+    }
+  };
 
   var syncColor = function () {
     var v = getComputedStyle(document.documentElement)
       .getPropertyValue('--particle-rgb').trim();
     if (v) snowRGB = v;
+    buildSprite();
   };
   syncColor();
   new MutationObserver(syncColor)
@@ -1672,24 +1703,29 @@
       sway: Math.random() * Math.PI * 2,
       swaySpd: 0.006 + Math.random() * 0.018,
       swayAmp: 8 + Math.random() * 22,
-      a: 0.3 + Math.random() * 0.45
+      a: 0.3 + Math.random() * 0.45,
+      size: 6 + Math.random() * 8,
+      rot: Math.random() * Math.PI * 2,
+      rotSpd: (Math.random() - 0.5) * 0.02
     };
   };
 
   var draw = function () {
     var w = window.innerWidth, h = window.innerHeight;
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = 'rgba(' + snowRGB + ',1)';
     for (var i = 0; i < flakes.length; i++) {
       var f = flakes[i];
       f.y += f.vy;
       f.sway += f.swaySpd;
+      f.rot += f.rotSpd;
       f.x += Math.sin(f.sway) * f.swayAmp * 0.02;
-      if (f.y > h + 12 || f.x < -30 || f.x > w + 30) Object.assign(f, spawn(false), { x: Math.min(Math.max(f.x, 0), w), y: -10 });
+      if (f.y > h + 16 || f.x < -30 || f.x > w + 30) Object.assign(f, spawn(false), { x: Math.min(Math.max(f.x, 0), w), y: -12 });
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.rot);
       ctx.globalAlpha = f.a;
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.drawImage(sprite, -f.size / 2, -f.size / 2, f.size, f.size);
+      ctx.restore();
     }
     ctx.globalAlpha = 1;
   };

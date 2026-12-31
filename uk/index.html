@@ -100,6 +100,7 @@
 <body>
 
   <canvas class="fx" id="fxCanvas" aria-hidden="true"></canvas>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
 
   <header class="header">
     <div class="container header__inner">
@@ -133,6 +134,9 @@
       <div class="header__actions">
         <button class="burger" id="burger" type="button" aria-label="Menu">
           <span></span><span></span><span></span>
+        </button>
+        <button class="theme-toggle snow-toggle" id="snowToggle" type="button" aria-label="Сніг" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/><path d="M12 6l-2-2m2 2 2-2M12 18l-2 2m2-2 2 2M6 12l-2-2m2 2-2 2M18 12l2-2m-2 2 2 2"/></svg>
         </button>
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme">
           <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
@@ -1622,6 +1626,137 @@
     fxLoop();
   }
   </script>
+<script>
+// Сніг на Новий рік: легкі сніжинки поверх усього сайту. Вмик/вимк кнопкою ❄ у шапці.
+(function () {
+  var btn = document.getElementById('snowToggle');
+  var cv = document.getElementById('snowCanvas');
+  if (!btn || !cv) return;
+  var ctx = cv.getContext('2d');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var flakes = [], raf = 0, enabled = false;
+  var snowRGB = '255,255,255';
+  var SPR = 36;
+  var sprite = document.createElement('canvas');
+  sprite.width = sprite.height = SPR;
+
+  var buildSprite = function () {
+    var sctx = sprite.getContext('2d');
+    sctx.clearRect(0, 0, SPR, SPR);
+    sctx.strokeStyle = 'rgba(' + snowRGB + ',1)';
+    sctx.lineWidth = 1.1;
+    sctx.lineCap = 'round';
+    var c = SPR / 2, R = SPR * 0.42;
+    for (var i = 0; i < 6; i++) {
+      var ang = i * Math.PI / 3;
+      var dx = Math.cos(ang), dy = Math.sin(ang);
+      var bx = -dy, by = dx;
+      sctx.beginPath();
+      sctx.moveTo(c - dx * 1.5, c - dy * 1.5);
+      sctx.lineTo(c + dx * R, c + dy * R);
+      for (var b = 1; b <= 2; b++) {
+        var t = R * (0.42 + b * 0.2);
+        var bl = R * 0.16;
+        sctx.moveTo(c + dx * t, c + dy * t);
+        sctx.lineTo(c + dx * t + bx * bl, c + dy * t + by * bl);
+        sctx.moveTo(c + dx * t, c + dy * t);
+        sctx.lineTo(c + dx * t - bx * bl, c + dy * t - by * bl);
+      }
+      sctx.stroke();
+    }
+  };
+
+  var syncColor = function () {
+    var v = getComputedStyle(document.documentElement)
+      .getPropertyValue('--particle-rgb').trim();
+    if (v) snowRGB = v;
+    buildSprite();
+  };
+  syncColor();
+  new MutationObserver(syncColor)
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  var resize = function () {
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    cv.width = Math.ceil(window.innerWidth * dpr);
+    cv.height = Math.ceil(window.innerHeight * dpr);
+    cv.style.width = window.innerWidth + 'px';
+    cv.style.height = window.innerHeight + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+
+  var spawn = function (anywhere) {
+    return {
+      x: Math.random() * window.innerWidth,
+      y: anywhere ? Math.random() * window.innerHeight : -10 - Math.random() * 40,
+      r: 0.8 + Math.random() * 2.2,
+      vy: 0.35 + Math.random() * 0.9,
+      sway: Math.random() * Math.PI * 2,
+      swaySpd: 0.006 + Math.random() * 0.018,
+      swayAmp: 8 + Math.random() * 22,
+      a: 0.3 + Math.random() * 0.45,
+      size: 6 + Math.random() * 8,
+      rot: Math.random() * Math.PI * 2,
+      rotSpd: (Math.random() - 0.5) * 0.02
+    };
+  };
+
+  var draw = function () {
+    var w = window.innerWidth, h = window.innerHeight;
+    ctx.clearRect(0, 0, w, h);
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.y += f.vy;
+      f.sway += f.swaySpd;
+      f.rot += f.rotSpd;
+      f.x += Math.sin(f.sway) * f.swayAmp * 0.02;
+      if (f.y > h + 16 || f.x < -30 || f.x > w + 30) Object.assign(f, spawn(false), { x: Math.min(Math.max(f.x, 0), w), y: -12 });
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.rot);
+      ctx.globalAlpha = f.a;
+      ctx.drawImage(sprite, -f.size / 2, -f.size / 2, f.size, f.size);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  };
+
+  var loop = function () {
+    if (!enabled || document.hidden) { raf = 0; return; }
+    draw();
+    raf = requestAnimationFrame(loop);
+  };
+
+  var setSnow = function (on) {
+    enabled = on && !reduce;
+    document.documentElement.classList.toggle('snow-on', enabled);
+    btn.classList.toggle('is-on', enabled);
+    btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    try { localStorage.setItem('snow', enabled ? '1' : '0'); } catch (e) {}
+    if (enabled) {
+      if (!flakes.length) {
+        for (var i = 0; i < 140; i++) flakes.push(spawn(true));
+      }
+      resize();
+      if (!raf && !document.hidden) raf = requestAnimationFrame(loop);
+    } else {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+    }
+  };
+
+  btn.addEventListener('click', function () { setSnow(!enabled); });
+  window.addEventListener('resize', function () { if (enabled) resize(); });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && enabled && !raf) raf = requestAnimationFrame(loop);
+  });
+
+  var saved = null;
+  try { saved = localStorage.getItem('snow'); } catch (e) {}
+  if (saved === '1') setSnow(true);
+})();
+</script>
 <script>
 // Scroll reveal: плавное появление блоков при скролле.
 (function () {
